@@ -44,8 +44,6 @@ interface ChallengeRepository : BaseRepository {
         removedTaskList: List<String>,
     ): Challenge?
 
-    suspend fun deleteChallenge(challengeId: String): Void?
-
     fun getUserChallenges(userId: String? = null): Flow<List<Challenge>>
 
     suspend fun leaveChallenge(

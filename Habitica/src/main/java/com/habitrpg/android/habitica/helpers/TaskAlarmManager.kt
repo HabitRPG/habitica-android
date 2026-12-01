@@ -22,8 +22,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.time.DateTimeException
@@ -116,11 +114,12 @@ class TaskAlarmManager(
     // We may be able to use repeating alarms instead of this in the future
     fun addAlarmForTaskId(taskId: String) {
         scope.launch(ExceptionHandler.coroutine()) {
+            // getTaskCopy returns an unmanaged copy, so filtering on isManaged would never match
             val task =
                 taskRepository
                     .getTaskCopy(taskId)
-                    .filter { task -> task.isValid && task.isManaged && TaskType.DAILY == task.type }
-                    .first()
+                    .firstOrNull()
+                    ?.takeIf { it.isValid && TaskType.DAILY == it.type } ?: return@launch
             setAlarmsForTask(task)
         }
     }

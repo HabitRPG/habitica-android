@@ -128,11 +128,6 @@ interface ApiService {
         @Path("key") key: String,
     ): Response<HabitResponse<Void>>
 
-    @POST("user/buy-special-spell/{key}")
-    suspend fun purchaseSpecialSpell(
-        @Path("key") key: String,
-    ): Response<HabitResponse<Void>>
-
     @POST("user/sell/{type}/{key}")
     suspend fun sellItem(
         @Path("type") itemType: String,
@@ -584,11 +579,6 @@ interface ApiService {
         @Path("challengeId") challengeId: String,
         @Body challenge: Challenge,
     ): Response<HabitResponse<Challenge>>
-
-    @DELETE("challenges/{challengeId}")
-    suspend fun deleteChallenge(
-        @Path("challengeId") challengeId: String,
-    ): Response<HabitResponse<Void>>
 
     // DEBUG: These calls only work on a local development server
 

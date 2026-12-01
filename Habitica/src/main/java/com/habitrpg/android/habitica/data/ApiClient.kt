@@ -90,8 +90,6 @@ interface ApiClient {
 
     suspend fun purchaseQuest(key: String): Void?
 
-    suspend fun purchaseSpecialSpell(key: String): Void?
-
     suspend fun validateSubscription(request: PurchaseValidationRequest): Any?
 
     suspend fun validateNoRenewSubscription(request: PurchaseValidationRequest): Any?
@@ -160,7 +158,7 @@ interface ApiClient {
         item: Task,
     ): Task?
 
-    suspend fun deleteTask(id: String): Void?
+    suspend fun deleteTask(id: String): Boolean
 
     suspend fun createTag(tag: Tag): Tag?
 
@@ -360,8 +358,6 @@ interface ApiClient {
     ): Task?
 
     suspend fun updateChallenge(challenge: Challenge): Challenge?
-
-    suspend fun deleteChallenge(challengeId: String): Void?
 
     // DEBUG: These calls only work on a local development server
 
