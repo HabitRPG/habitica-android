@@ -18,6 +18,8 @@ class FallExtraGemsHabiticaPromotion(
     override val titleRes: Int
         get() = R.drawable.fall_promo_title
 
+    override val customMenuIcon: Int? = R.drawable.menu_fall_sale
+
     override val gems4SparkleRes = R.drawable.fall_4_gems_sparkle
     override val gems20SparkleRes = R.drawable.fall_20_gems_sparkle
     override val gems42SparkleRes = R.drawable.fall_42_gems_sparkle

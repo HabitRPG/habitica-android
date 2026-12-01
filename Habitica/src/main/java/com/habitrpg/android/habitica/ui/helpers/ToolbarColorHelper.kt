@@ -57,7 +57,9 @@ object ToolbarColorHelper {
         for (i in 0 until toolbar.childCount) {
             when (val v = toolbar.getChildAt(i)) {
                 is ImageButton -> {
-                    v.drawable.colorFilter = colorFilter
+                    val isCustomMenuIcon = (activity as? MainActivity)?.isShowingCustomMenuIcon == true &&
+                        v.drawable === toolbar.navigationIcon
+                    v.drawable?.colorFilter = if (isCustomMenuIcon) null else colorFilter
                 }
 
                 is ActionMenuView -> {

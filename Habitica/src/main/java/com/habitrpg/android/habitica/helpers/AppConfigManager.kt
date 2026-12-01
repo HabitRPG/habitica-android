@@ -139,9 +139,8 @@ class AppConfigManager(
     fun reviewCheckingMinCount(): Long = remoteConfig.getLong("reviewCheckingMinCount")
 
     fun getBirthdayEvent(): WorldStateEvent? {
-        val events =
-            ((worldState?.events as? List<WorldStateEvent>) ?: listOf(worldState?.currentEvent))
-        return events.firstOrNull { it?.eventKey == "birthday10" && it.end?.after(Date()) == true }
+        val events = worldState?.events as? List<WorldStateEvent>
+        return events?.firstOrNull { it.eventKey == "birthday10" && it.end?.after(Date()) == true } ?: worldState?.currentEvent
     }
 
     fun showAltDeathText(): Boolean = remoteConfig.getBoolean("showAltDeathText")

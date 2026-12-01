@@ -210,23 +210,22 @@ class NavigationDrawerFragment : DialogFragment() {
                         updateSeasonalMenuEntries(gearEvent, items)
                     }
 
-                    val event = configManager.getBirthdayEvent()
+                    val birthdayEvent = configManager.getBirthdayEvent()
                     val item = getItemWithIdentifier(SIDEBAR_BIRTHDAY)
-                    if (event != null && item == null) {
-                        adapter.currentEvent = event
+                    if (birthdayEvent != null && item == null) {
+                        adapter.currentEvent = birthdayEvent
                         val birthdayItem = HabiticaDrawerItem(R.id.birthdayActivity, SIDEBAR_BIRTHDAY)
                         birthdayItem.itemViewType = 6
                         val newItems = mutableListOf<HabiticaDrawerItem>()
                         newItems.addAll(adapter.items)
                         newItems.add(0, birthdayItem)
                         adapter.updateItems(newItems)
-                        (activity as? MainActivity)?.showBirthdayIcon = true
-                    } else if (event == null && item != null) {
+                        (activity as? MainActivity)?.customMenuIcon = R.drawable.menu_birthday
+                    } else if (birthdayEvent == null && item != null) {
                         item.isVisible = false
                         adapter.updateItem(item)
-                        (activity as? MainActivity)?.showBirthdayIcon = false
+                        (activity as? MainActivity)?.customMenuIcon = null
                     }
-
                     val season = worldState.getCurrentSeason()
                     if (season != null) {
                         getItemWithIdentifier(SIDEBAR_SHOPS_SEASONAL)?.let { seasonalItem ->
@@ -819,8 +818,10 @@ class NavigationDrawerFragment : DialogFragment() {
         activePromo = configManager.activePromo()
         val promoItem = getItemWithIdentifier(SIDEBAR_PROMO) ?: return
         activePromo?.let { activePromo ->
+            (activity as? MainActivity)?.customMenuIcon = activePromo.customMenuIcon
+
             promoItem.isVisible =
-                !sharedPreferences.getBoolean("hide${activePromo.identifier}", false)
+            !sharedPreferences.getBoolean("hide${activePromo.identifier}", false)
             adapter.activePromo = activePromo
             var promotedItem: HabiticaDrawerItem? = null
             if (activePromo.promoType == PromoType.GEMS_AMOUNT || activePromo.promoType == PromoType.GEMS_PRICE) {

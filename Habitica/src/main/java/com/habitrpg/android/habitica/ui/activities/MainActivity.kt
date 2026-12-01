@@ -73,9 +73,8 @@ import com.habitrpg.android.habitica.extensions.updateStatusBarColor
 import com.habitrpg.android.habitica.helpers.AnalyticsManager
 import com.habitrpg.android.habitica.helpers.AppConfigManager
 import com.habitrpg.android.habitica.helpers.CrashReporter
-import com.habitrpg.android.habitica.helpers.PerformanceTrace
-import com.habitrpg.android.habitica.modules.platformServices
 import com.habitrpg.android.habitica.helpers.NotificationOpenHandler
+import com.habitrpg.android.habitica.helpers.PerformanceTrace
 import com.habitrpg.android.habitica.helpers.SoundManager
 import com.habitrpg.android.habitica.helpers.collectAsStateLifecycleAware
 import com.habitrpg.android.habitica.interactors.DisplayItemDropUseCase
@@ -84,6 +83,7 @@ import com.habitrpg.android.habitica.interactors.ShareAvatarUseCase
 import com.habitrpg.android.habitica.models.TutorialStep
 import com.habitrpg.android.habitica.models.user.User
 import com.habitrpg.android.habitica.models.user.UserQuestStatus
+import com.habitrpg.android.habitica.modules.platformServices
 import com.habitrpg.android.habitica.ui.TutorialView
 import com.habitrpg.android.habitica.ui.fragments.NavigationDrawerFragment
 import com.habitrpg.android.habitica.ui.fragments.purchases.EventOutcomeSubscriptionBottomSheetFragment
@@ -183,32 +183,46 @@ open class MainActivity :
     private var drawerLayout: HabiticaDrawerLayout? = null
     private var isPersistentDrawerMode: Boolean? = null
     var drawerToggle: ActionBarDrawerToggle? = null
-    var showBirthdayIcon = false
+    var customMenuIcon: Int? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            updateHomeIndicator()
+        }
     var showBackButton: Boolean? = null
         set(value) {
             if (field == value) return
             field = value
-            if (isPersistentDrawerMode == true) {
+            updateHomeIndicator()
+        }
+
+    // Read by ToolbarColorHelper so the custom icon keeps its own colors
+    val isShowingCustomMenuIcon: Boolean
+        get() = isPersistentDrawerMode != true && showBackButton != true && customMenuIcon != null
+
+    private fun updateHomeIndicator() {
+        if (isPersistentDrawerMode == true) {
+            drawerToggle?.isDrawerIndicatorEnabled = false
+            supportActionBar?.setDisplayHomeAsUpEnabled(false)
+            return
+        }
+        val icon = customMenuIcon
+        when {
+            icon != null && showBackButton == true -> {
                 drawerToggle?.isDrawerIndicatorEnabled = false
-                supportActionBar?.setDisplayHomeAsUpEnabled(false)
-                return
+                drawerToggle?.setHomeAsUpIndicator(R.drawable.arrow_back)
             }
-            when (value) {
-                true if showBirthdayIcon -> {
-                    drawerToggle?.isDrawerIndicatorEnabled = false
-                    drawerToggle?.setHomeAsUpIndicator(R.drawable.arrow_back)
-                }
 
-                false if showBirthdayIcon -> {
-                    drawerToggle?.isDrawerIndicatorEnabled = false
-                    drawerToggle?.setHomeAsUpIndicator(R.drawable.icon_birthday)
-                }
+            icon != null -> {
+                drawerToggle?.isDrawerIndicatorEnabled = false
+                drawerToggle?.setHomeAsUpIndicator(icon)
+            }
 
-                else -> {
-                    drawerToggle?.isDrawerIndicatorEnabled = value != true
-                }
+            else -> {
+                drawerToggle?.isDrawerIndicatorEnabled = showBackButton != true
             }
         }
+    }
     private var resumeFromActivity = false
     private var userQuestStatus = UserQuestStatus.NO_QUEST
     private var lastNotificationOpen: Long? = null
@@ -1183,8 +1197,8 @@ open class MainActivity :
             layout.setScrimColor(DEFAULT_SCRIM_COLOR)
             contentLayoutParams?.marginStart = 0
             contentView.layoutParams = contentLayoutParams
-            drawerToggle?.isDrawerIndicatorEnabled = showBackButton != true
             supportActionBar?.setDisplayHomeAsUpEnabled(true)
+            updateHomeIndicator()
         }
 
         drawerToggle?.syncState()
