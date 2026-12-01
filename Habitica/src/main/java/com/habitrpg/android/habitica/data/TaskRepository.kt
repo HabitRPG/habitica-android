@@ -24,17 +24,6 @@ interface TaskRepository : BaseRepository {
         tasks: TaskList,
     )
 
-    suspend fun retrieveTasks(
-        userId: String,
-        tasksOrder: TasksOrder,
-    ): TaskList?
-
-    suspend fun retrieveTasks(
-        userId: String,
-        tasksOrder: TasksOrder,
-        dueDate: Date,
-    ): TaskList?
-
     suspend fun taskChecked(
         user: User?,
         task: Task,

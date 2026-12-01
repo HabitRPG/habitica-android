@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
 import androidx.lifecycle.asFlow
 import androidx.preference.PreferenceManager
@@ -36,6 +37,7 @@ import com.habitrpg.common.habitica.helpers.launchCatching
 import com.habitrpg.shared.habitica.models.IAPGift
 import com.habitrpg.shared.habitica.models.PurchaseValidationRequest
 import com.habitrpg.shared.habitica.models.Transaction
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -66,18 +68,35 @@ class PurchaseHandler(
     private val userViewModel: MainUserViewModel,
     private val configManager: AppConfigManager,
     private val crashReporter: CrashReporter,
+    billingClientFactory: (PurchasesUpdatedListener) -> BillingClient = { listener ->
+        BillingClient
+            .newBuilder(context)
+            .setListener(listener)
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+            .enableAutoServiceReconnection()
+            .build()
+    },
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : PurchasesUpdatedListener,
     PurchasesResponseListener,
     Clearable {
     private var scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val billingClient =
-        BillingClient
-            .newBuilder(context)
-            .setListener(this)
-            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
-            .enableAutoServiceReconnection()
-            .build()
+    private val billingClient = billingClientFactory(this)
     private val inventoryManager = InventoryManager(billingClient, crashReporter)
+
+    // Kept per instance (the handler is a singleton) and persisted, so a flow survives an app restart
+    private val preferences: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+    private val pendingGifts: MutableMap<String, Triple<Date, String, String>> = ConcurrentHashMap()
+    private var deferredSubscriptionSku: String? = null
+        set(value) {
+            field = value
+            preferences.edit { putString(DEFERRED_SUBSCRIPTION_SKU_KEY, value) }
+        }
+    private var upgradedSubscriptionSku: String? = null
+        set(value) {
+            field = value
+            preferences.edit { putString(UPGRADED_SUBSCRIPTION_SKU_KEY, value) }
+        }
 
     override fun onPurchasesUpdated(
         result: BillingResult,
@@ -158,7 +177,6 @@ class PurchaseHandler(
     }
 
     init {
-        preferences = PreferenceManager.getDefaultSharedPreferences(context)
         loadPendingGifts()
         loadDeferredSubscriptionSkus()
         startListening()
@@ -536,7 +554,7 @@ class PurchaseHandler(
 
     suspend fun checkForSubscription(onlyAcknowledged: Boolean = true): Purchase? {
         val result =
-            withContext(Dispatchers.IO) {
+            withContext(ioDispatcher) {
                 val params =
                     QueryPurchasesParams
                         .newBuilder()
@@ -610,59 +628,7 @@ class PurchaseHandler(
                 (context as? HabiticaBaseApplication)
                     ?: (context.applicationContext as? HabiticaBaseApplication) ?: return@launchCatching
             val sku = purchase.products.firstOrNull() ?: return@launchCatching
-            val product = HabiticaProduct.forSku(sku) ?: return@launchCatching
-            var title = context.getString(R.string.successful_purchase_generic)
-            val message =
-                when {
-                    HabiticaProduct.allSubscriptionNoRenewTypes.contains(product) -> {
-                        title = context.getString(R.string.gift_confirmation_title)
-                        context.getString(
-                            if (configManager.activePromo()?.identifier == "g1g1" && giftedToID != userViewModel.user.value?.id) {
-                                R.string.gift_confirmation_text_sub_g1g1
-                            } else {
-                                R.string.gift_confirmation_text_sub
-                            },
-                            giftedTo,
-                            product.getSubscriptionDuration().toString(),
-                        )
-                    }
-
-                    HabiticaProduct.allSubscriptionTypes.contains(product) -> {
-                        if (deferredSubscriptionSku != null) {
-                            deferredSubscriptionSku = null
-                            context.getString(R.string.subscription_downgraded_confirmation)
-                        } else if (upgradedSubscriptionSku != null) {
-                            upgradedSubscriptionSku = null
-                            context.getString(R.string.subscription_upgraded_confirmation)
-                        } else {
-                            if (sku == HabiticaProduct.SUBSCRIPTION_1_MONTH.sku) {
-                                context.getString(R.string.subscription_confirmation)
-                            } else {
-                                context.getString(
-                                    R.string.subscription_confirmation_multiple,
-                                    product.getSubscriptionDuration().toString(),
-                                )
-                            }
-                        }
-                    }
-
-                    HabiticaProduct.allGemTypes.contains(product) && giftedTo != null -> {
-                        title = context.getString(R.string.gift_confirmation_title)
-                        context.getString(
-                            R.string.gift_confirmation_text_gems_new,
-                            giftedTo,
-                            product.getGemAmount(isSaleGemPurchase).toString(),
-                        )
-                    }
-
-                    HabiticaProduct.allGemTypes.contains(product) && giftedTo == null -> {
-                        context.getString(R.string.gem_purchase_confirmation, product.getGemAmount(isSaleGemPurchase).toString())
-                    }
-
-                    else -> {
-                        null
-                    }
-                }
+            val (title, message) = confirmationText(sku, giftedToID, giftedTo) ?: return@launchCatching
             application.currentActivity?.get()?.let { activity ->
                 val alert = HabiticaAlertDialog(activity)
                 alert.setTitle(title)
@@ -678,6 +644,69 @@ class PurchaseHandler(
                 alert.enqueue()
             }
         }
+    }
+
+    /** Title and message for a purchase confirmation. Clears the pending up/downgrade marker it reports on. */
+    @VisibleForTesting
+    internal fun confirmationText(
+        sku: String,
+        giftedToID: String? = null,
+        giftedTo: String? = null,
+    ): Pair<String, String?>? {
+        val product = HabiticaProduct.forSku(sku) ?: return null
+        var title = context.getString(R.string.successful_purchase_generic)
+        val message =
+            when {
+                HabiticaProduct.allSubscriptionNoRenewTypes.contains(product) -> {
+                    title = context.getString(R.string.gift_confirmation_title)
+                    context.getString(
+                        if (configManager.activePromo()?.identifier == "g1g1" && giftedToID != userViewModel.user.value?.id) {
+                            R.string.gift_confirmation_text_sub_g1g1
+                        } else {
+                            R.string.gift_confirmation_text_sub
+                        },
+                        giftedTo,
+                        product.getSubscriptionDuration().toString(),
+                    )
+                }
+
+                HabiticaProduct.allSubscriptionTypes.contains(product) -> {
+                    if (deferredSubscriptionSku != null) {
+                        deferredSubscriptionSku = null
+                        context.getString(R.string.subscription_downgraded_confirmation)
+                    } else if (upgradedSubscriptionSku != null) {
+                        upgradedSubscriptionSku = null
+                        context.getString(R.string.subscription_upgraded_confirmation)
+                    } else {
+                        if (sku == HabiticaProduct.SUBSCRIPTION_1_MONTH.sku) {
+                            context.getString(R.string.subscription_confirmation)
+                        } else {
+                            context.getString(
+                                R.string.subscription_confirmation_multiple,
+                                product.getSubscriptionDuration().toString(),
+                            )
+                        }
+                    }
+                }
+
+                HabiticaProduct.allGemTypes.contains(product) && giftedTo != null -> {
+                    title = context.getString(R.string.gift_confirmation_title)
+                    context.getString(
+                        R.string.gift_confirmation_text_gems_new,
+                        giftedTo,
+                        product.getGemAmount(isSaleGemPurchase).toString(),
+                    )
+                }
+
+                HabiticaProduct.allGemTypes.contains(product) && giftedTo == null -> {
+                    context.getString(R.string.gem_purchase_confirmation, product.getGemAmount(isSaleGemPurchase).toString())
+                }
+
+                else -> {
+                    null
+                }
+            }
+        return title to message
     }
 
     private fun displayGryphatriceConfirmationDialog(giftedTo: String? = null) {
@@ -707,7 +736,7 @@ class PurchaseHandler(
     suspend fun updateSubscriptionPlan(purchase: Purchase?) {
         purchase?.let {
             apiClient.validateSubscription(buildValidationRequest(it))
-            withContext(Dispatchers.IO) {
+            withContext(ioDispatcher) {
                 processedPurchase()
                 acknowledgePurchase(purchase)
             }
@@ -715,77 +744,65 @@ class PurchaseHandler(
         }
     }
 
-    companion object {
-        private const val PENDING_GIFTS_KEY = "PENDING_GIFTS_DATED"
-        private const val DEFERRED_SUBSCRIPTION_SKU_KEY = "DEFERRED_SUBSCRIPTION_SKU"
-        private const val UPGRADED_SUBSCRIPTION_SKU_KEY = "UPGRADED_SUBSCRIPTION_SKU"
-        private var pendingGifts: MutableMap<String, Triple<Date, String, String>> = ConcurrentHashMap()
-        private var preferences: SharedPreferences? = null
-        private var deferredSubscriptionSku: String? = null
-            set(value) {
-                field = value
-                preferences?.edit { putString(DEFERRED_SUBSCRIPTION_SKU_KEY, value) }
-            }
-        private var upgradedSubscriptionSku: String? = null
-            set(value) {
-                field = value
-                preferences?.edit { putString(UPGRADED_SUBSCRIPTION_SKU_KEY, value) }
-            }
+    private fun loadDeferredSubscriptionSkus() {
+        deferredSubscriptionSku = preferences.getString(DEFERRED_SUBSCRIPTION_SKU_KEY, null)
+        upgradedSubscriptionSku = preferences.getString(UPGRADED_SUBSCRIPTION_SKU_KEY, null)
+    }
 
-        private fun loadDeferredSubscriptionSkus() {
-            deferredSubscriptionSku = preferences?.getString(DEFERRED_SUBSCRIPTION_SKU_KEY, null)
-            upgradedSubscriptionSku = preferences?.getString(UPGRADED_SUBSCRIPTION_SKU_KEY, null)
-        }
+    private fun addGift(
+        sku: String,
+        userID: String,
+        username: String,
+    ) {
+        pendingGifts[sku] = Triple(Date(), userID, username)
+        savePendingGifts()
+    }
 
-        private fun addGift(
-            sku: String,
-            userID: String,
-            username: String,
-        ) {
-            pendingGifts[sku] = Triple(Date(), userID, username)
-            savePendingGifts()
+    private fun removeGift(sku: String?): Triple<Date, String, String>? {
+        if (sku == null) {
+            return null
         }
+        val gift = pendingGifts.remove(sku) ?: return null
+        savePendingGifts()
+        return gift
+    }
 
-        private fun removeGift(sku: String?): Triple<Date, String, String>? {
-            if (sku == null) {
-                return null
+    private fun loadPendingGifts() {
+        val jsonString = preferences.getString(PENDING_GIFTS_KEY, null) ?: return
+        try {
+            val jsonObject = JSONObject(jsonString)
+            val keys = jsonObject.keys()
+            while (keys.hasNext()) {
+                val sku = keys.next()
+                val giftJson = jsonObject.optJSONObject(sku) ?: continue
+                val dateLong = giftJson.optLong("date")
+                val userID = giftJson.optString("userID") ?: ""
+                val username = giftJson.optString("username") ?: ""
+                pendingGifts[sku] = Triple(Date(dateLong), userID, username)
             }
-            val gift = pendingGifts.remove(sku) ?: return null
-            savePendingGifts()
-            return gift
+        } catch (_: Exception) {
         }
+    }
 
-        private fun loadPendingGifts() {
-            val jsonString = preferences?.getString(PENDING_GIFTS_KEY, null) ?: return
-            try {
-                val jsonObject = JSONObject(jsonString)
-                val keys = jsonObject.keys()
-                while (keys.hasNext()) {
-                    val sku = keys.next()
-                    val giftJson = jsonObject.optJSONObject(sku) ?: continue
-                    val dateLong = giftJson.optLong("date")
-                    val userID = giftJson.optString("userID") ?: ""
-                    val username = giftJson.optString("username") ?: ""
-                    pendingGifts[sku] = Triple(Date(dateLong), userID, username)
-                }
-            } catch (_: Exception) {
-            }
+    private fun savePendingGifts() {
+        val jsonObject = JSONObject()
+        pendingGifts.forEach { (sku, triple) ->
+            val giftJson = JSONObject()
+            giftJson.put("date", triple.first.time)
+            giftJson.put("userID", triple.second)
+            giftJson.put("username", triple.third)
+            jsonObject.put(sku, giftJson)
         }
+        val jsonString = jsonObject.toString()
+        preferences.edit {
+            putString(PENDING_GIFTS_KEY, jsonString)
+        }
+    }
 
-        private fun savePendingGifts() {
-            val jsonObject = JSONObject()
-            pendingGifts.forEach { (sku, triple) ->
-                val giftJson = JSONObject()
-                giftJson.put("date", triple.first.time)
-                giftJson.put("userID", triple.second)
-                giftJson.put("username", triple.third)
-                jsonObject.put(sku, giftJson)
-            }
-            val jsonString = jsonObject.toString()
-            preferences?.edit {
-                putString(PENDING_GIFTS_KEY, jsonString)
-            }
-        }
+    private companion object {
+        const val PENDING_GIFTS_KEY = "PENDING_GIFTS_DATED"
+        const val DEFERRED_SUBSCRIPTION_SKU_KEY = "DEFERRED_SUBSCRIPTION_SKU"
+        const val UPGRADED_SUBSCRIPTION_SKU_KEY = "UPGRADED_SUBSCRIPTION_SKU"
     }
 }
 

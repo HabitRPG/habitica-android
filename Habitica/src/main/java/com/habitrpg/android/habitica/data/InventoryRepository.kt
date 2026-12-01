@@ -126,8 +126,6 @@ interface InventoryRepository : BaseRepository {
 
     suspend fun purchaseQuest(key: String): Void?
 
-    suspend fun purchaseSpecialSpell(key: String): Void?
-
     suspend fun purchaseItem(
         purchaseType: String,
         key: String,

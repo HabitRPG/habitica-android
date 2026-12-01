@@ -288,8 +288,6 @@ class InventoryRepositoryImpl(
 
     override suspend fun purchaseQuest(key: String): Void? = apiClient.purchaseQuest(key)
 
-    override suspend fun purchaseSpecialSpell(key: String): Void? = apiClient.purchaseSpecialSpell(key)
-
     override suspend fun purchaseItem(
         purchaseType: String,
         key: String,

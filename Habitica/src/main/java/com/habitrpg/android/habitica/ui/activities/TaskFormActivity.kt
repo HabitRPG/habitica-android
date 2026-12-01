@@ -34,10 +34,13 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.forEachIndexed
 import androidx.core.view.isVisible
 import androidx.core.view.iterator
+import androidx.core.view.updateLayoutParams
 import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.lifecycleScope
 import com.habitrpg.android.habitica.R
@@ -224,6 +227,13 @@ class TaskFormActivity : BaseActivity() {
         binding.appbar.setBackgroundColor(upperTintColor)
         supportActionBar?.setBackgroundDrawable(upperTintColor.toDrawable())
         binding.upperTextWrapper.setBackgroundColor(upperTintColor)
+        // Edge-to-edge disables adjustResize, so shrink the scroll view above the keyboard ourselves
+        ViewCompat.setOnApplyWindowInsetsListener(binding.nestedScrollView) { v, insets ->
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            v.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = (ime - bars).coerceAtLeast(0) }
+            insets
+        }
 
         binding.exactAlarmDisabledContainer.background = ContextCompat.getDrawable(this, R.drawable.layout_rounded_bg_task_form)
         binding.exactAlarmDisabledContainer.background

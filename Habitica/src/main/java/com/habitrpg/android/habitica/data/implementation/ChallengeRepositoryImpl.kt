@@ -145,8 +145,6 @@ class ChallengeRepositoryImpl(
         return updatedChallenges
     }
 
-    override suspend fun deleteChallenge(challengeId: String): Void? = apiClient.deleteChallenge(challengeId)
-
     override fun getChallenges(): Flow<List<Challenge>> = localRepository.challenges
 
     override fun getUserChallenges(userId: String?): Flow<List<Challenge>> = localRepository.getUserChallenges(userId ?: currentUserID)

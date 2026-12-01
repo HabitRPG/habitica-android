@@ -132,7 +132,7 @@ class ChallengeRepositoryImplTest :
                 val savedUpdated = Task()
                 every { localRepository.getUnmanagedCopy(updated) } returns updated
                 coEvery { apiClient.updateTask("task-1", updated) } returns savedUpdated
-                coEvery { apiClient.deleteTask("task-2") } returns null
+                coEvery { apiClient.deleteTask("task-2") } returns true
                 coEvery { apiClient.createChallengeTask("challenge-1", added) } returns added
                 coEvery { apiClient.updateChallenge(challenge) } returns challenge
                 coEvery { apiClient.getChallengeTasks("challenge-1") } returns TaskList()

@@ -91,13 +91,12 @@ class TaskRepositoryImplTest :
                 liveObjectSlot.captured
             }
         }
-        "retrieveTasks" should {
+        "saveTasks" should {
             "save tasks locally" {
                 val list = TaskList()
-                coEvery { apiClient.getTasks() } returns list
                 every { localRepository.saveTasks("", any(), any()) } returns Unit
                 val order = TasksOrder()
-                repository.retrieveTasks("", order)
+                repository.saveTasks("", order, list)
                 verify { localRepository.saveTasks("", order, list) }
             }
 
@@ -114,10 +113,9 @@ class TaskRepositoryImplTest :
                         id = "tag-1"
                         name = "Work"
                     }
-                coEvery { apiClient.getTasks() } returns list
                 coEvery { tagRepository.getTags("") } returns flowOf(listOf(knownTag))
                 every { localRepository.saveTasks("", any(), any()) } returns Unit
-                repository.retrieveTasks("", TasksOrder())
+                repository.saveTasks("", TasksOrder(), list)
                 task.tags?.map { it.id } shouldBe listOf("tag-1")
                 task.tags?.firstOrNull()?.name shouldBe "Work"
             }
@@ -134,9 +132,8 @@ class TaskRepositoryImplTest :
                         )
                     }
                 val list = TaskList().apply { tasks = mutableMapOf("task-1" to task) }
-                coEvery { apiClient.getTasks() } returns list
                 every { localRepository.saveTasks("", any(), any()) } returns Unit
-                repository.retrieveTasks("", TasksOrder())
+                repository.saveTasks("", TasksOrder(), list)
                 coVerify(exactly = 0) { tagRepository.getTags(any()) }
             }
         }
@@ -252,15 +249,7 @@ class TaskRepositoryImplTest :
                 verify(exactly = 0) { localRepository.saveCompletedTodos(any(), any()) }
             }
         }
-        "retrieveTasks with a due date" should {
-            "load and save the dailies for that date" {
-                val list = TaskList()
-                coEvery { apiClient.getTasks("dailys", any()) } returns list
-                every { localRepository.saveTasks("user-1", any(), list) } returns Unit
-                repository.retrieveTasks("user-1", TasksOrder(), Date(0)) shouldBe list
-                coVerify { apiClient.getTasks("dailys", match { it.startsWith("19") }) }
-            }
-
+        "retrieveDailiesFromDate" should {
             "return the dailies without saving them" {
                 val list = TaskList()
                 coEvery { apiClient.getTasks("dailys", any()) } returns list
@@ -433,6 +422,20 @@ class TaskRepositoryImplTest :
                 eventually(5000.milliseconds) { completed shouldBe true }
                 coVerify { apiClient.assignToTask("task-1", listOf("user-2")) }
                 coVerify { apiClient.unassignFromTask("task-1", "user-3") }
+            }
+        }
+        "deleteTask" should {
+            "delete locally after the server deleted it" {
+                coEvery { apiClient.deleteTask("task-1") } returns true
+                every { localRepository.deleteTask("task-1") } returns Unit
+                repository.deleteTask("task-1")
+                verify { localRepository.deleteTask("task-1") }
+            }
+
+            "keep the local task when the server call fails" {
+                coEvery { apiClient.deleteTask("task-1") } returns false
+                repository.deleteTask("task-1")
+                verify(exactly = 0) { localRepository.deleteTask(any()) }
             }
         }
         "delegating methods" should {

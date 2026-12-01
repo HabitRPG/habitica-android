@@ -87,16 +87,6 @@ class TaskRepositoryImpl(
         localRepository.saveTasks(userId, order, tasks)
     }
 
-    override suspend fun retrieveTasks(
-        userId: String,
-        tasksOrder: TasksOrder,
-    ): TaskList? {
-        val tasks = apiClient.getTasks() ?: return null
-        resolveTagReferences(tasks.tasks.values)
-        this.localRepository.saveTasks(userId, tasksOrder, tasks)
-        return tasks
-    }
-
     override suspend fun retrieveCompletedTodos(userId: String?): TaskList? {
         val taskList = this.apiClient.getTasks("completedTodos") ?: return null
         val tasks = taskList.tasks
@@ -105,18 +95,6 @@ class TaskRepositoryImpl(
             userId ?: authenticationHandler.currentUserID ?: "",
             tasks.values,
         )
-        return taskList
-    }
-
-    override suspend fun retrieveTasks(
-        userId: String,
-        tasksOrder: TasksOrder,
-        dueDate: Date,
-    ): TaskList? {
-        val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZZZZZ", Locale.US)
-        val taskList = this.apiClient.getTasks("dailys", formatter.format(dueDate)) ?: return null
-        resolveTagReferences(taskList.tasks.values)
-        this.localRepository.saveTasks(userId, tasksOrder, taskList)
         return taskList
     }
 
@@ -267,8 +245,10 @@ class TaskRepositoryImpl(
     }
 
     override suspend fun deleteTask(taskId: String): Void? {
-        apiClient.deleteTask(taskId)
-        localRepository.deleteTask(taskId)
+        // Only remove locally once the server has deleted it, otherwise it comes back on the next sync
+        if (apiClient.deleteTask(taskId)) {
+            localRepository.deleteTask(taskId)
+        }
         return null
     }
 

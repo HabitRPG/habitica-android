@@ -99,30 +99,12 @@ class ApiClientImpl(
         return habitResponse?.data
     }
 
-    private suspend fun <T> process(apiCall: suspend () -> Response<HabitResponse<T>>): T? = process(apiCall, null, true, false)
-
-    private suspend fun <T> process(
-        apiCall: suspend () -> Response<HabitResponse<T>>,
-        onError: ((Throwable) -> T?)? = null,
-        propagateError: Boolean = true,
-        returnOnError: Boolean = false,
-    ): T? {
+    private suspend fun <T> process(apiCall: suspend () -> Response<HabitResponse<T>>): T? {
         try {
             return processResponse(apiCall())
         } catch (throwable: Throwable) {
             if (throwable is CancellationException) throw throwable
-            if (onError != null) {
-                if (returnOnError) {
-                    return onError(throwable)
-                } else {
-                    onError(throwable)
-                }
-                if (propagateError) {
-                    accept(throwable)
-                }
-            } else {
-                accept(throwable)
-            }
+            accept(throwable)
         }
         return null
     }
@@ -612,8 +594,6 @@ class ApiClientImpl(
 
     override suspend fun purchaseQuest(key: String): Void? = process { apiService.purchaseQuest(key) }
 
-    override suspend fun purchaseSpecialSpell(key: String): Void? = process { apiService.purchaseSpecialSpell(key) }
-
     override suspend fun sellItem(
         itemType: String,
         itemKey: String,
@@ -686,7 +666,7 @@ class ApiClientImpl(
         item: Task,
     ): Task? = process { apiService.updateTask(id, item) }
 
-    override suspend fun deleteTask(id: String): Void? = process { apiService.deleteTask(id) }
+    override suspend fun deleteTask(id: String): Boolean = processWithIfSuccess { apiService.deleteTask(id) }
 
     override suspend fun createTag(tag: Tag): Tag? = process { apiService.createTag(tag) }
 
@@ -913,8 +893,6 @@ class ApiClientImpl(
             apiService.updateChallenge(challenge.id ?: "", challenge)
         }
 
-    override suspend fun deleteChallenge(challengeId: String): Void? = process { apiService.deleteChallenge(challengeId) }
-
     override suspend fun getNews(): List<Any>? = process { apiService.getNews() }
 
     override suspend fun readNotification(notificationId: String): List<Any>? = process { apiService.readNotification(notificationId) }
@@ -1061,8 +1039,14 @@ class ApiClientImpl(
 
     override suspend fun getWorldState(): WorldState? = process { apiService.worldState() }
 
+    // Fails silently: a missing remote config must not show an error dialog
     override suspend fun getClientConfig(): JsonObject? =
-        process({ apiService.clientConfig() }, onError = { null }, propagateError = false, returnOnError = true)
+        try {
+            processResponse(apiService.clientConfig())
+        } catch (throwable: Throwable) {
+            if (throwable is CancellationException) throw throwable
+            null
+        }
 }
 
 // Gateway errors are usually brief, so these are worth another attempt

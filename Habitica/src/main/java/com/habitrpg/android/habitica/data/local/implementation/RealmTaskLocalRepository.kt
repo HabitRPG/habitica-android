@@ -59,10 +59,24 @@ class RealmTaskLocalRepository(
             task.position = (sortedTasks.lastOrNull { it.type == task.type }?.position ?: -1) + 1
             sortedTasks.add(task)
         }
-        removeOldTasks(ownerID, sortedTasks)
+        // Tasks that failed to reach the server only exist locally. Keep them until they are synced.
+        val erroredTasks =
+            safeQuery {
+                it
+                    .where(Task::class.java)
+                    .equalTo("ownerID", ownerID)
+                    .equalTo("hasErrored", true)
+            }?.findAll()?.createSnapshot() ?: emptyList()
+        val erroredIDs = erroredTasks.map { it.id }.toSet()
+        sortedTasks.removeAll { it.id in erroredIDs }
+        removeOldTasks(ownerID, sortedTasks + erroredTasks)
 
         val allChecklistItems = ArrayList<ChecklistItem>()
         val allReminders = ArrayList<RemindersItem>()
+        erroredTasks.forEach {
+            it.checklist?.let { items -> allChecklistItems.addAll(items) }
+            it.reminders?.let { items -> allReminders.addAll(items) }
+        }
         sortedTasks.forEach {
             if (it.ownerID.isBlank()) {
                 it.ownerID = ownerID
