@@ -34,8 +34,12 @@ abstract class RealmBaseLocalRepository internal constructor(
         realm.close()
     }
 
-    internal fun executeTransaction(transaction: (Realm) -> Unit) {
-        pendingSaves.add(transaction)
+    internal fun executeTransaction(transaction: (Realm) -> Unit) = enqueue(transaction)
+
+    private fun enqueue(pending: Any) {
+        // A closed realm can never write it, and queuing it would leak it into the next repository's transaction.
+        if (isClosed) return
+        pendingSaves.add(pending)
         if (isSaving.compareAndSet(false, true)) {
             process()
         }
@@ -71,39 +75,34 @@ abstract class RealmBaseLocalRepository internal constructor(
     }
 
     private fun process() {
-        if (isClosed) {
-            return
-        }
-        realm.executeTransaction {
-            while (pendingSaves.isNotEmpty()) {
-                val pending = pendingSaves.removeAt(0)
-                @Suppress("UNCHECKED_CAST")
-                if (pending is RealmModel) {
-                    copy(it, pending)
-                } else if (pending as? List<BaseObject> != null) {
-                    it.insertOrUpdate(pending)
-                } else if (pending is Function0<*>) {
-                    pending.invoke()
-                } else if (pending as? Function1<Realm, *> != null) {
-                    pending.invoke(it)
+        try {
+            if (isClosed) return
+            realm.executeTransaction {
+                while (pendingSaves.isNotEmpty()) {
+                    val pending = pendingSaves.removeAt(0)
+                    @Suppress("UNCHECKED_CAST")
+                    if (pending is RealmModel) {
+                        copy(it, pending)
+                    } else if (pending as? List<BaseObject> != null) {
+                        it.insertOrUpdate(pending)
+                    } else if (pending is Function0<*>) {
+                        pending.invoke()
+                    } else if (pending as? Function1<Realm, *> != null) {
+                        pending.invoke(it)
+                    }
                 }
             }
+        } finally {
             isSaving.set(false)
         }
     }
 
     override fun <T : BaseObject> save(obj: T) {
-        pendingSaves.add(obj)
-        if (isSaving.compareAndSet(false, true)) {
-            process()
-        }
+        enqueue(obj)
     }
 
     override fun <T : BaseObject> save(objects: List<T>) {
-        pendingSaves.add(objects)
-        if (isSaving.compareAndSet(false, true)) {
-            process()
-        }
+        enqueue(objects)
     }
 
     override fun <T : BaseMainObject> modify(

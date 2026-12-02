@@ -84,6 +84,11 @@ class RealmTaskLocalRepository(
             it.checklist?.let { it1 -> allChecklistItems.addAll(it1) }
             it.reminders?.let { it1 -> allReminders.addAll(it1) }
         }
+        // Items of other owners' tasks (challenges, groups) aren't part of this sync and must survive it.
+        safeQuery { it.where(Task::class.java).notEqualTo("ownerID", ownerID) }?.findAll()?.forEach {
+            it.checklist?.let { items -> allChecklistItems.addAll(items) }
+            it.reminders?.let { items -> allReminders.addAll(items) }
+        }
         removeOldReminders(allReminders)
         removeOldChecklists(allChecklistItems)
 
@@ -184,6 +189,8 @@ class RealmTaskLocalRepository(
                     }?.findFirst()
                 if (item == null) {
                     item = OwnedItem()
+                    // set before adding: add() copies the object into Realm, later changes to `item` are not stored
+                    item.numberOwned = 1
                     item.key = key
                     item.itemType = type
                     item.userID = user.id
@@ -194,8 +201,9 @@ class RealmTaskLocalRepository(
                         "hatchingPotions" -> bgUser.items?.hatchingPotions?.add(item)
                         "quests" -> bgUser.items?.quests?.add(item)
                     }
+                } else {
+                    item.numberOwned += 1
                 }
-                item.numberOwned += 1
             }
 
             bgUser.stats?.hp = res.hp
