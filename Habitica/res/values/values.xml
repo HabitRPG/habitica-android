@@ -236,6 +236,7 @@
         <item>spooky_extra_gems</item>
         <item>winter_extra_gems</item>
         <item>flash_extra_gems</item>
+        <item>g1g1</item>
     </string-array>
 
     <string-array name="active_promo">
@@ -246,6 +247,7 @@
         <item>Spooky Extra Gems</item>
         <item>Winter Extra Gems</item>
         <item>Flash Extra Gems</item>
+        <item>Gift One Get One</item>
     </string-array>
 
 

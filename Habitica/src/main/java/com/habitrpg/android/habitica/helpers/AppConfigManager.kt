@@ -207,8 +207,7 @@ class AppConfigManager(
     }
 
     fun getBirthdayEvent(): WorldStateEvent? {
-        val events =
-            ((worldState?.events as? List<WorldStateEvent>) ?: listOf(worldState?.currentEvent))
+        val events = (worldState?.events as? List<WorldStateEvent>) ?: listOf(worldState?.currentEvent)
         return events.firstOrNull { it?.eventKey == "birthday10" && it.end?.after(Date()) == true }
     }
 

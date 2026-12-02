@@ -18,6 +18,8 @@ class SummerExtraGemsHabiticaPromotion(
     override val titleRes: Int
         get() = R.drawable.summer_promo_title
 
+    override val customMenuIcon: Int? = R.drawable.menu_summer_sale
+
     override val gems4SparkleRes = R.drawable.summer_4_gems_sparkle
     override val gems20SparkleRes = R.drawable.summer_20_gems_sparkle
     override val gems42SparkleRes = R.drawable.summer_42_gems_sparkle

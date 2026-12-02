@@ -18,6 +18,8 @@ class SpringExtraGemsHabiticaPromotion(
     override val titleRes: Int
         get() = R.drawable.spring_promo_title
 
+    override val customMenuIcon: Int? = R.drawable.menu_spring_sale
+
     override val gems4SparkleRes = R.drawable.spring_4_gems_sparkle
     override val gems20SparkleRes = R.drawable.spring_20_gems_sparkle
     override val gems42SparkleRes = R.drawable.spring_42_gems_sparkle

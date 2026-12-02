@@ -31,6 +31,8 @@ class GiftOneGetOneHabiticaPromotion(
     override val startDate: Date = startDate ?: DateUtils.createDate(2020, 11, 17)
     override val endDate: Date = endDate ?: DateUtils.createDate(2021, 0, 7)
 
+    override val customMenuIcon = R.drawable.menu_g1g1
+
     override fun pillBackgroundDrawable(context: Context): Drawable =
         ContextCompat.getDrawable(context, R.drawable.g1g1_promo_pill_bg) ?: ShapeDrawable()
 
@@ -67,13 +69,12 @@ class GiftOneGetOneHabiticaPromotion(
             menuOnNavigation(context)
         }
 
-        // min height, so larger font sizes can grow the card instead of clipping the button
         view.layoutParams =
             ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
+                130.dpToPx(context),
             )
-        view.minimumHeight = 130.dpToPx(context)
+        view.requestLayout()
     }
 
     override fun menuOnNavigation(context: Context) {

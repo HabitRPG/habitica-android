@@ -18,6 +18,7 @@ enum class PromoType {
 }
 
 abstract class HabiticaPromotion {
+    open val customMenuIcon: Int? = null
     val isActive: Boolean
         get() {
             val now = Date()

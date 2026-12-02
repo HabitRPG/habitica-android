@@ -210,23 +210,22 @@ class NavigationDrawerFragment : DialogFragment() {
                         updateSeasonalMenuEntries(gearEvent, items)
                     }
 
-                    val event = configManager.getBirthdayEvent()
+                    val birthdayEvent = configManager.getBirthdayEvent()
                     val item = getItemWithIdentifier(SIDEBAR_BIRTHDAY)
-                    if (event != null && item == null) {
-                        adapter.currentEvent = event
+                    if (birthdayEvent != null && item == null) {
+                        adapter.currentEvent = birthdayEvent
                         val birthdayItem = HabiticaDrawerItem(R.id.birthdayActivity, SIDEBAR_BIRTHDAY)
                         birthdayItem.itemViewType = 6
                         val newItems = mutableListOf<HabiticaDrawerItem>()
                         newItems.addAll(adapter.items)
                         newItems.add(0, birthdayItem)
                         adapter.updateItems(newItems)
-                        (activity as? MainActivity)?.showBirthdayIcon = true
-                    } else if (event == null && item != null) {
+                    } else if (birthdayEvent == null && item != null) {
                         item.isVisible = false
                         adapter.updateItem(item)
-                        (activity as? MainActivity)?.showBirthdayIcon = false
                     }
-
+                    // Also sets the menu icon, so it shows at launch and not only after opening the drawer
+                    updatePromo()
                     val season = worldState.getCurrentSeason()
                     if (season != null) {
                         getItemWithIdentifier(SIDEBAR_SHOPS_SEASONAL)?.let { seasonalItem ->
@@ -830,7 +829,7 @@ class NavigationDrawerFragment : DialogFragment() {
 
     fun updatePromo() {
         activePromo = configManager.activePromo()
-        val promoItem = getItemWithIdentifier(SIDEBAR_PROMO) ?: return
+        val promoItem = getItemWithIdentifier(SIDEBAR_PROMO) ?: return updateCustomMenuIcon()
         activePromo?.let { activePromo ->
             promoItem.isVisible =
                 !sharedPreferences.getBoolean("hide${activePromo.identifier}", false)
@@ -864,6 +863,7 @@ class NavigationDrawerFragment : DialogFragment() {
                     promotedItem.subtitle = null
                     promotedItem.pillText = null
                     adapter.updateItem(promotedItem)
+                    updateCustomMenuIcon()
                 }
             }
         } ?: run {
@@ -872,6 +872,18 @@ class NavigationDrawerFragment : DialogFragment() {
             getItemWithIdentifier(SIDEBAR_SUBSCRIPTION)?.pillText = null
         }
         adapter.updateItem(promoItem)
+        updateCustomMenuIcon()
+    }
+
+    // Single place that decides the menu icon: birthday wins, then a visible, active promo
+    private fun updateCustomMenuIcon() {
+        val promoVisible = getItemWithIdentifier(SIDEBAR_PROMO)?.isVisible == true
+        (activity as? MainActivity)?.customMenuIcon =
+            if (configManager.getBirthdayEvent() != null) {
+                R.drawable.menu_birthday
+            } else {
+                activePromo?.takeIf { it.isActive && promoVisible }?.customMenuIcon
+            }
     }
 
     companion object {

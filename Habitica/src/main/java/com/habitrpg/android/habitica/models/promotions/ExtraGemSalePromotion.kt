@@ -27,6 +27,7 @@ abstract class ExtraGemSalePromotion(
     endDate: Date?,
 ) : HabiticaPromotion() {
     override val promoType = PromoType.GEMS_AMOUNT
+    override val customMenuIcon: Int? = R.drawable.menu_gem_sale
     override val startDate = startDate ?: DateUtils.createDate(2020, 8, 22)
     override val endDate = endDate ?: DateUtils.createDate(2020, 8, 30)
 
