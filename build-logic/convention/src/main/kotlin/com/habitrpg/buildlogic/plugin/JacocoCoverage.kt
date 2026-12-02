@@ -38,6 +38,11 @@ private val COVERAGE_GENERATED_CODE_EXCLUDES =
         "**/*Directions\$*.class",
         "**/*Args.class",
         "**/*Args\$*.class",
+        // Generated PaintCode drawing code and a static emoji table: huge, and they distort the totals
+        "**/HabiticaIcons.class",
+        "**/HabiticaIcons\$*.class",
+        "**/EmojiMap.class",
+        "**/EmojiMap\$*.class",
     )
 
 abstract class HabiticaJacocoReport : JacocoReport() {
