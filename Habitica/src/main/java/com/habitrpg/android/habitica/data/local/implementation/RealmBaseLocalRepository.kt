@@ -109,9 +109,6 @@ abstract class RealmBaseLocalRepository internal constructor(
         obj: T,
         transaction: (T) -> Unit,
     ) {
-        if (isClosed) {
-            return
-        }
         val liveObject = getLiveObject(obj) ?: return
         executeTransaction {
             transaction(liveObject)
@@ -119,9 +116,6 @@ abstract class RealmBaseLocalRepository internal constructor(
     }
 
     override fun <T : BaseMainObject> delete(obj: T) {
-        if (isClosed) {
-            return
-        }
         val liveObject = getLiveObject(obj) ?: return
         executeTransaction {
             liveObject.deleteFromRealm()

@@ -240,7 +240,7 @@ class RealmTaskLocalRepository(
     private fun removeOldChecklists(onlineItems: List<ChecklistItem>) {
         val localItems =
             safeQuery { it.where(ChecklistItem::class.java) }?.findAll()?.createSnapshot() ?: return
-        val itemsToDelete = localItems.filterNot { onlineItems.contains(it) }
+        val itemsToDelete = onlineItems.toHashSet().let { keep -> localItems.filterNot { it in keep } }
         realm.executeTransaction {
             for (item in itemsToDelete) {
                 item.deleteFromRealm()
@@ -251,7 +251,7 @@ class RealmTaskLocalRepository(
     private fun removeOldReminders(onlineReminders: List<RemindersItem>) {
         val localReminders =
             safeQuery { it.where(RemindersItem::class.java) }?.findAll()?.createSnapshot() ?: return
-        val itemsToDelete = localReminders.filterNot { onlineReminders.contains(it) }
+        val itemsToDelete = onlineReminders.toHashSet().let { keep -> localReminders.filterNot { it in keep } }
         realm.executeTransaction {
             for (item in itemsToDelete) {
                 item.deleteFromRealm()
