@@ -43,8 +43,8 @@ abstract class ExtraGemSalePromotion(
         ContextCompat.getDrawable(context, R.drawable.layout_rounded_bg_gray_10)
             ?: ShapeDrawable()
 
-    open val promoMenuLeftRes = R.drawable.gem_promo_banner_left
-    open val promoMenuRightRes = R.drawable.gem_promo_banner_right
+    open val promoMenuLeftRes = R.drawable.gem_promo_menu_left
+    open val promoMenuRightRes = R.drawable.gem_promo_menu_right
 
     override fun configurePromoMenuView(view: PromoMenuView) {
         val context = view.context

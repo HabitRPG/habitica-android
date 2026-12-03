@@ -17,10 +17,8 @@ import java.util.Date
 class Survey2021Promotion :
     HabiticaPromotion(),
     HabiticaWebPromotion {
-    override val identifier: String
-        get() = "survey2021"
-    override val promoType: PromoType
-        get() = PromoType.SURVEY
+    override val identifier = "survey2021"
+    override val promoType = PromoType.SURVEY
     override val startDate: Date = Date()
     override val endDate: Date = Date()
 

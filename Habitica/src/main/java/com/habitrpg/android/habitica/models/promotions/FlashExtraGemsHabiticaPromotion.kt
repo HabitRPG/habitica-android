@@ -17,7 +17,7 @@ class FlashExtraGemsHabiticaPromotion(
     override val identifier = "flash_extra_gems"
     override val titleRes = R.drawable.flash_promo_title
 
-    override val customMenuIcon: Int? = R.drawable.menu_flash_sale
+    override val customMenuIcon = R.drawable.menu_flash_sale
 
     override val gems4SparkleRes = R.drawable.flash_4_gems_sparkle
     override val gems20SparkleRes = R.drawable.flash_20_gems_sparkle

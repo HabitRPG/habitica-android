@@ -24,10 +24,8 @@ class GiftOneGetOneHabiticaPromotion(
     startDate: Date?,
     endDate: Date?,
 ) : HabiticaPromotion() {
-    override val identifier: String
-        get() = "g1g1"
-    override val promoType: PromoType
-        get() = PromoType.SUBSCRIPTION
+    override val identifier = "g1g1"
+    override val promoType = PromoType.SUBSCRIPTION
     override val startDate: Date = startDate ?: DateUtils.createDate(2020, 11, 17)
     override val endDate: Date = endDate ?: DateUtils.createDate(2021, 0, 7)
 

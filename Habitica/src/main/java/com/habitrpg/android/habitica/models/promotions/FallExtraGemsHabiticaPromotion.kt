@@ -13,12 +13,9 @@ class FallExtraGemsHabiticaPromotion(
     startDate: Date?,
     endDate: Date?,
 ) : ExtraGemSalePromotion(startDate, endDate) {
-    override val identifier: String
-        get() = "fall_extra_gems"
-    override val titleRes: Int
-        get() = R.drawable.fall_promo_title
-
-    override val customMenuIcon: Int? = R.drawable.menu_fall_sale
+    override val identifier = "fall_extra_gems"
+    override val titleRes = R.drawable.fall_promo_title
+    override val customMenuIcon = R.drawable.menu_fall_sale
 
     override val gems4SparkleRes = R.drawable.fall_4_gems_sparkle
     override val gems20SparkleRes = R.drawable.fall_20_gems_sparkle

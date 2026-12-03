@@ -13,12 +13,9 @@ class SpookyExtraGemsHabiticaPromotion(
     startDate: Date?,
     endDate: Date?,
 ) : ExtraGemSalePromotion(startDate, endDate) {
-    override val identifier: String
-        get() = "spooky_extra_gems"
-    override val titleRes: Int
-        get() = R.drawable.spooky_promo_title
-
-    override val customMenuIcon: Int? = R.drawable.menu_spooky_sale
+    override val identifier = "spooky_extra_gems"
+    override val titleRes = R.drawable.spooky_promo_title
+    override val customMenuIcon = R.drawable.menu_spooky_sale
 
     override val gems4SparkleRes = R.drawable.spooky_4_gems_sparkle
     override val gems20SparkleRes = R.drawable.spooky_20_gems_sparkle
