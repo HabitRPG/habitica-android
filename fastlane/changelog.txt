@@ -1,4 +1,4 @@
-New in 4.11.2:
+New in 4.11.3:
 - This update improves the options and responsiveness of subscription changes
 - You can now change your subscription type and convert a gifted subscription to a recurring one
 - Cancellations and subscription changes will now be reflected quicker
