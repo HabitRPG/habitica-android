@@ -226,24 +226,7 @@ class AuthenticationViewModel
             this.apiClient.updateAuthenticationCredentials(user, api)
             authenticationHandler.updateUserID(user)
             configManager.fetchConfig(forced = true)
-            sharedPrefs.edit {
-                putString("UserID", user)
-                val encryptedKey =
-                    if (keyHelper != null) {
-                        try {
-                            keyHelper.encrypt(api)
-                        } catch (e: Exception) {
-                            null
-                        }
-                    } else {
-                        null
-                    }
-                if ((encryptedKey?.length ?: 0) > 5) {
-                    putString(user, encryptedKey)
-                } else {
-                    putString("APIToken", api)
-                }
-            }
+            HostConfig.saveAPIKey(sharedPrefs, keyHelper, user, api)
             WidgetRefreshWorker.enqueueOneTime(appContext)
         }
 

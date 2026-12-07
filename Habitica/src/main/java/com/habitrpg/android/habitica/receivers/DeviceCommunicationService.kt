@@ -10,6 +10,7 @@ import com.habitrpg.android.habitica.ui.activities.TaskFormActivity
 import com.habitrpg.common.habitica.api.HostConfig
 import com.habitrpg.common.habitica.helpers.DeviceCommunication
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -52,6 +53,8 @@ class DeviceCommunicationService : WearableListenerService() {
     }
 
     private fun processAuthRequest(event: MessageEvent) {
+        // A cold start lands here before the stored key is decrypted. This runs on a background thread.
+        runBlocking { hostConfig.awaitReady() }
         messageClient.sendMessage(
             event.sourceNodeId,
             "/auth",

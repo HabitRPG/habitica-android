@@ -106,4 +106,24 @@ class HostConfig {
     }
 
     fun hasAuthentication(): Boolean = userID.isNotEmpty() && apiKey.isNotEmpty()
+
+    companion object {
+        /** Stores the login so [loadAPIKey] can read it back: encrypted under the user ID, or plain if the keystore fails. */
+        fun saveAPIKey(
+            sharedPreferences: SharedPreferences,
+            keyHelper: KeyHelper?,
+            userID: String,
+            apiKey: String,
+        ) {
+            val encryptedKey = runCatching { keyHelper?.encrypt(apiKey) }.getOrNull()
+            sharedPreferences.edit {
+                putString("UserID", userID)
+                if ((encryptedKey?.length ?: 0) > 5) {
+                    putString(userID, encryptedKey)
+                } else {
+                    putString("APIToken", apiKey)
+                }
+            }
+        }
+    }
 }

@@ -1,10 +1,10 @@
 package com.habitrpg.wearos.habitica.ui.viewmodels
 
 import android.content.SharedPreferences
-import androidx.core.content.edit
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
+import com.habitrpg.common.habitica.api.HostConfig
 import com.habitrpg.common.habitica.helpers.KeyHelper
 import com.habitrpg.wearos.habitica.data.ApiClient
 import com.habitrpg.wearos.habitica.data.repositories.TaskRepository
@@ -67,20 +67,6 @@ class SplashViewModel
             user: String,
         ) {
             this.apiClient.updateAuthenticationCredentials(user, api)
-            sharedPreferences.edit {
-                putString("UserID", user)
-                val encryptedKey =
-                    try {
-                        keyHelper?.encrypt(api)
-                    } catch (e: Exception) {
-                        null
-                    }
-                if ((encryptedKey?.length ?: 0) > 5) {
-                    putString(user, encryptedKey)
-                } else {
-                    // Something might have gone wrong with encryption, so fall back to this.
-                    putString("APIToken", api)
-                }
-            }
+            HostConfig.saveAPIKey(sharedPreferences, keyHelper, user, api)
         }
     }

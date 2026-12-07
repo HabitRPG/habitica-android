@@ -17,8 +17,12 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.mockk.clearMocks
+import io.mockk.Runs
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -558,6 +562,42 @@ class ApiClientImplTest :
                 enqueueError(200, "not json")
                 apiClient.getWorldState() shouldBe null
                 verify { crashReporter.logError(match { it.startsWith("Json Error") }) }
+            }
+        }
+
+        "logout on revoked credentials" should {
+            beforeEach {
+                mockkObject(HabiticaBaseApplication.Companion)
+                every { HabiticaBaseApplication.logout(any(), any()) } just Runs
+            }
+            afterEach { unmockkObject(HabiticaBaseApplication.Companion) }
+
+            "log out when the server reports invalid credentials" {
+                enqueueError(401, """{"error":"invalid_credentials"}""")
+                apiClient.sleep()
+                verify(exactly = 1) { HabiticaBaseApplication.logout(context, any()) }
+            }
+
+            "not log out for a wrong password on update-password" {
+                enqueueError(401, """{"error":"invalid_credentials"}""")
+                apiClient.updatePassword("old", "new", "new")
+                verify(exactly = 0) { HabiticaBaseApplication.logout(any(), any()) }
+            }
+
+            "not log out for other unauthorized errors" {
+                enqueueError(401, """{"error":"NotAuthorized","message":"Wrong password"}""")
+                apiClient.sleep()
+                verify(exactly = 0) { HabiticaBaseApplication.logout(any(), any()) }
+            }
+
+            "log out only once until the next login" {
+                repeat(3) { enqueueError(401, """{"error":"invalid_credentials"}""") }
+                apiClient.sleep()
+                apiClient.sleep()
+                verify(exactly = 1) { HabiticaBaseApplication.logout(any(), any()) }
+                apiClient.updateAuthenticationCredentials("user-1", "new-key")
+                apiClient.sleep()
+                verify(exactly = 2) { HabiticaBaseApplication.logout(any(), any()) }
             }
         }
     })

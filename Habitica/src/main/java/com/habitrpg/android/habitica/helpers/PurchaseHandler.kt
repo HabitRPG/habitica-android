@@ -365,8 +365,6 @@ class PurchaseHandler(
         } else if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
             // Throw an error to continue the flow
             throw Exception("Failed to consume purchase after multiple attempts")
-        } else {
-            userViewModel.userRepository.retrieveUser(false, true)
         }
     }
 

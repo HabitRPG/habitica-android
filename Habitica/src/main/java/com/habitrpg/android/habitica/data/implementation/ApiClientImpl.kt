@@ -52,14 +52,17 @@ import com.habitrpg.shared.habitica.models.responses.TaskDirectionData
 import com.habitrpg.shared.habitica.models.responses.VerifyEmailResponse
 import com.habitrpg.shared.habitica.models.responses.VerifyUsernameResponse
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Cache
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.logging.HttpLoggingInterceptor
-import org.json.JSONObject
 import retrofit2.Converter
 import retrofit2.HttpException
 import retrofit2.Response
@@ -71,6 +74,7 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.GregorianCalendar
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Provider
 import javax.net.ssl.SSLException
 
@@ -121,6 +125,7 @@ class ApiClientImpl(
     }
 
     override var languageCode: String? = null
+    private val isLoggingOut = AtomicBoolean(false)
     private var lastAPICallURL: String? = null
 
     init {
@@ -154,6 +159,8 @@ class ApiClientImpl(
                 .addNetworkInterceptor { chain ->
                     val original = chain.request()
                     var builder: Request.Builder = original.newBuilder()
+                    // Widgets, receivers and the wear service can call before the stored key is decrypted
+                    if (!hostConfig.isInitialized) runBlocking { hostConfig.awaitReady() }
                     if (this.hostConfig.hasAuthentication()) {
                         builder =
                             builder
@@ -189,17 +196,16 @@ class ApiClientImpl(
                                     if (!path.contains("/user/auth/update-password") && !path.contains("group-plans")) {
                                         val bodyStr = runCatching { response.peekBody(1024).string() }.getOrDefault("")
 
-                                        val (errField, _) =
+                                        val errField =
                                             runCatching {
-                                                JSONObject(bodyStr).let {
-                                                    it.optString("error", "") to it.optString("message", "")
-                                                }
-                                            }.getOrDefault("" to "")
+                                                Json.parseToJsonElement(bodyStr).jsonObject["error"]?.jsonPrimitive?.content
+                                            }.getOrNull() ?: ""
 
                                         // logout if language agnostic "invalid_credentials" error is returned
                                         val shouldLogout = errField.equals("invalid_credentials", ignoreCase = true)
 
-                                        if (shouldLogout) {
+                                        // Parallel requests all fail at once, only the first one logs out
+                                        if (shouldLogout && isLoggingOut.compareAndSet(false, true)) {
                                             HabiticaBaseApplication.logout(context)
                                         }
                                     }
@@ -517,6 +523,7 @@ class ApiClientImpl(
     ) {
         this.hostConfig.userID = userID ?: ""
         this.hostConfig.apiKey = apiToken ?: ""
+        if (!apiToken.isNullOrEmpty()) isLoggingOut.set(false)
         crashReporter.setUserID(hostConfig.userID)
     }
 
