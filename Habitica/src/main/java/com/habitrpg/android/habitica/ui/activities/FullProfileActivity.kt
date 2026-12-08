@@ -52,16 +52,12 @@ import com.habitrpg.common.habitica.helpers.setMarkdown
 import com.habitrpg.common.habitica.theme.HabiticaTheme
 import com.habitrpg.common.habitica.views.PixelArtView
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import javax.inject.Inject
 import kotlin.math.floor
 import kotlin.math.min
-import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
 class FullProfileActivity : BaseActivity() {
@@ -422,13 +418,10 @@ class FullProfileActivity : BaseActivity() {
 
     private fun showSendMessageToUserDialog() {
         finish()
-        lifecycleScope.launch(context = Dispatchers.Main) {
-            delay(500.milliseconds)
-            MainNavigationController.navigate(
-                R.id.inboxMessageListFragment,
-                bundleOf(Pair("username", username), Pair("userID", userID)),
-            )
-        }
+        MainNavigationController.navigateWhenResumed(
+            R.id.inboxMessageListFragment,
+            bundleOf(Pair("username", username), Pair("userID", userID)),
+        )
     }
 
     private fun updateView(user: Member) {

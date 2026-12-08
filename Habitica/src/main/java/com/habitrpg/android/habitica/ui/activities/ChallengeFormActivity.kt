@@ -40,13 +40,10 @@ import com.habitrpg.common.habitica.helpers.MainNavigationController
 import com.habitrpg.common.habitica.helpers.launchCatching
 import com.habitrpg.shared.habitica.models.tasks.TaskType
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
 class ChallengeFormActivity : BaseActivity() {
@@ -150,14 +147,11 @@ class ChallengeFormActivity : BaseActivity() {
                 savingInProgress = false
                 finish()
                 if (!editMode) {
-                    lifecycleScope.launch(context = Dispatchers.Main) {
-                        delay(500.milliseconds)
-                        MainNavigationController.navigate(
-                            ChallengesOverviewFragmentDirections.openChallengeDetail(
-                                challengeId ?: "",
-                            ),
-                        )
-                    }
+                    MainNavigationController.navigateWhenResumed(
+                        ChallengesOverviewFragmentDirections.openChallengeDetail(
+                            challengeId ?: "",
+                        ),
+                    )
                 }
             }
         } else if (item.itemId == android.R.id.home) {

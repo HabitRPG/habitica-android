@@ -6,17 +6,26 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.ActivityNavigator
 import androidx.navigation.NavController
 import androidx.navigation.NavDeepLinkRequest
 import androidx.navigation.NavDirections
 import androidx.navigation.navOptions
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.lang.ref.WeakReference
 import java.util.Date
 import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 object MainNavigationController : Navigator {
     var lastNavigation: Date? = null
+
+    private val scope = MainScope()
 
     private var controllerReference: WeakReference<NavController>? = null
 
@@ -94,6 +103,35 @@ object MainNavigationController : Navigator {
                 Log.e("Main Navigation", error.localizedMessage ?: "")
             }
         }
+    }
+
+    fun navigateWhenResumed(
+        transactionId: Int,
+        args: Bundle?,
+    ) {
+        scope.launch {
+            val isResumed =
+                withTimeoutOrNull(5.seconds) {
+                    while (!isHostResumed) {
+                        delay(50.milliseconds)
+                    }
+                }
+            if (isResumed != null) {
+                navigate(transactionId, args)
+            }
+        }
+    }
+
+    private val isHostResumed: Boolean
+        get() =
+            navController
+                ?.currentBackStackEntry
+                ?.lifecycle
+                ?.currentState
+                ?.isAtLeast(Lifecycle.State.RESUMED) == true
+
+    fun navigateWhenResumed(directions: NavDirections) {
+        navigateWhenResumed(directions.actionId, directions.arguments)
     }
 
     override fun navigate(directions: NavDirections) {
