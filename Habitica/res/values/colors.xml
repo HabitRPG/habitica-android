@@ -84,7 +84,6 @@
     <color name="dimmed_background">@color/gray_300</color>
     <color name="disabled_background">@color/gray_400</color>
     <color name="separator">@color/gray_400</color>
-    <color name="system_bars">@color/brand_200</color>
     <color name="account_dialog_bars">@color/white</color>
     <color name="equipment_overview_background">@color/gray_50</color>
     <color name="equipment_column_background">@color/gray_600</color>

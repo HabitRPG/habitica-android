@@ -279,13 +279,6 @@ class ComposeAvatarCustomizationFragment :
         }
     }
 
-    override fun onResume() {
-        if (requireActivity().resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            navigationBarColor = ContextCompat.getColor(requireContext(), R.color.window_background)
-        }
-        super.onResume()
-    }
-
     private fun updateFilterIcon() {
         if (!currentFilter.value.isFiltering) {
             filterMenuItem?.setIcon(R.drawable.ic_action_filter_list)

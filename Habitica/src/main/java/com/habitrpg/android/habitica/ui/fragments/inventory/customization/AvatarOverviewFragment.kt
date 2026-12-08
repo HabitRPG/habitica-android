@@ -270,13 +270,6 @@ open class AvatarOverviewFragment :
         }
     }
 
-    override fun onResume() {
-        if (requireActivity().resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            navigationBarColor = ContextCompat.getColor(requireContext(), R.color.window_background)
-        }
-        super.onResume()
-    }
-
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.share_avatar) {
             userViewModel.user.value?.let {

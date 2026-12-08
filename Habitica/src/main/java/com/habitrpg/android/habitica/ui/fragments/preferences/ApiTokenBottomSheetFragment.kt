@@ -36,17 +36,6 @@ class ApiTokenBottomSheetFragment : BottomSheetDialogFragment() {
 
         if (nightModeFlags == Configuration.UI_MODE_NIGHT_NO) {
             dialog?.window?.let { window ->
-                window.statusBarColor =
-                    ContextCompat.getColor(
-                        requireContext(),
-                        android.R.color.transparent,
-                    )
-                window.navigationBarColor =
-                    ContextCompat.getColor(
-                        requireContext(),
-                        android.R.color.transparent,
-                    )
-
                 WindowInsetsControllerCompat(window, window.decorView).apply {
                     isAppearanceLightStatusBars = true
                     isAppearanceLightNavigationBars = true

@@ -208,13 +208,6 @@ class ComposeAvatarEquipmentFragment : BaseMainFragment<FragmentComposeBinding>(
         }
     }
 
-    override fun onResume() {
-        if (requireActivity().resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            navigationBarColor = ContextCompat.getColor(requireContext(), R.color.window_background)
-        }
-        super.onResume()
-    }
-
     override fun onDestroy() {
         inventoryRepository.close()
         super.onDestroy()

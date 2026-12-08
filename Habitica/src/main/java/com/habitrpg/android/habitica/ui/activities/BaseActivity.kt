@@ -23,6 +23,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
+import androidx.core.view.ViewGroupCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.updatePadding
@@ -34,7 +35,7 @@ import com.habitrpg.android.habitica.HabiticaApplication
 import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.data.UserRepository
 import com.habitrpg.android.habitica.extensions.consumeWindowInsetsAbove30
-import com.habitrpg.android.habitica.extensions.updateStatusBarColor
+import com.habitrpg.android.habitica.extensions.updateStatusBarAppearance
 import com.habitrpg.android.habitica.helpers.NotificationsManager
 import com.habitrpg.android.habitica.interactors.ShowNotificationInteractor
 import com.habitrpg.android.habitica.ui.helpers.KeyboardUtil
@@ -95,9 +96,7 @@ abstract class BaseActivity : AppCompatActivity() {
     internal var navigationBarStyle: SystemBarStyle? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        if (resources.getBoolean(R.bool.edge_to_edge)) {
-            enableEdgeToEdge(navigationBarStyle = navigationBarStyle ?: defaultNavigationBarStyle)
-        }
+        enableEdgeToEdge(navigationBarStyle = navigationBarStyle ?: defaultNavigationBarStyle)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this)
         delegate.localNightMode =
             when (sharedPreferences.getString("theme_mode", "system")) {
@@ -114,6 +113,8 @@ abstract class BaseActivity : AppCompatActivity() {
         getLayoutResId()?.let {
             setContentView(getContentView(it))
         }
+        // Pre-API-30 insets stop at the first view that consumes them; this backports the sibling dispatch of API 30+
+        ViewGroupCompat.installCompatInsetsDispatch(window.decorView)
         if (toolbar == null) {
             setupToolbar()
         }
@@ -228,16 +229,8 @@ abstract class BaseActivity : AppCompatActivity() {
             }
         }
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            window.navigationBarColor =
-                if (forcedIsNight ?: isNightMode) {
-                    ContextCompat.getColor(this, R.color.system_bars)
-                } else {
-                    getThemeColor(R.attr.colorPrimaryDark)
-                }
-            if (!(forcedIsNight ?: isNightMode)) {
-                window.updateStatusBarColor(getThemeColor(R.attr.headerBackgroundColor), true)
-            }
+        if (!(forcedIsNight ?: isNightMode)) {
+            window.updateStatusBarAppearance(true)
         }
 
         if (currentTheme != null && theme != currentTheme) {

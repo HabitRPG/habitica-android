@@ -4,18 +4,13 @@ import android.os.Build
 import android.view.View
 import android.view.Window
 import android.view.WindowInsetsController
+import androidx.core.view.WindowCompat
 
-fun Window.updateStatusBarColor(
-    color: Int,
-    isLight: Boolean,
-) {
+fun Window.updateStatusBarAppearance(isLight: Boolean) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         return
     }
-    statusBarColor = color
-    @Suppress("DEPRECATION")
-    decorView.systemUiVisibility =
-        if (isLight) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else View.SYSTEM_UI_FLAG_VISIBLE
+    WindowCompat.getInsetsController(this, decorView).isAppearanceLightStatusBars = isLight
 }
 
 @Suppress("DEPRECATION")

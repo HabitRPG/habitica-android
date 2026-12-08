@@ -223,7 +223,6 @@ class TaskFormActivity : BaseActivity() {
                 upperTintColor,
             )
         }
-        window.navigationBarColor = getThemeColor(R.attr.colorTintedBackground)
         binding.appbar.setBackgroundColor(upperTintColor)
         supportActionBar?.setBackgroundDrawable(upperTintColor.toDrawable())
         binding.upperTextWrapper.setBackgroundColor(upperTintColor)

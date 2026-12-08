@@ -98,7 +98,6 @@ abstract class BaseMainFragment<VB : ViewBinding> : BaseFragment<VB>() {
         binding = null
     }
 
-    var navigationBarColor: Int? = null
 
     override fun onResume() {
         super.onResume()
@@ -120,8 +119,6 @@ abstract class BaseMainFragment<VB : ViewBinding> : BaseFragment<VB>() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     window.isNavigationBarContrastEnforced = true
                 }
-                activity?.window?.navigationBarColor =
-                    navigationBarColor ?: ContextCompat.getColor(requireContext(), R.color.content_background)
             }
         }
     }

@@ -69,7 +69,7 @@ import com.habitrpg.android.habitica.data.InventoryRepository
 import com.habitrpg.android.habitica.data.TaskRepository
 import com.habitrpg.android.habitica.databinding.ActivityMainBinding
 import com.habitrpg.android.habitica.extensions.hideKeyboard
-import com.habitrpg.android.habitica.extensions.updateStatusBarColor
+import com.habitrpg.android.habitica.extensions.updateStatusBarAppearance
 import com.habitrpg.android.habitica.helpers.AppConfigManager
 import com.habitrpg.android.habitica.helpers.CrashReporter
 import com.habitrpg.android.habitica.helpers.NotificationOpenHandler
@@ -341,10 +341,7 @@ open class MainActivity :
                     ) {
                         if (slideOffset < 0.5f && isOpeningDrawer == null) {
                             if (!isUsingNightModeResources()) {
-                                window.updateStatusBarColor(
-                                    getThemeColor(R.attr.colorPrimaryDark),
-                                    false,
-                                )
+                                window.updateStatusBarAppearance(false)
                             }
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                                 window?.isNavigationBarContrastEnforced = true
@@ -352,10 +349,7 @@ open class MainActivity :
                             isOpeningDrawer = true
                         } else if (slideOffset > 0.5f && isOpeningDrawer == null) {
                             if (!isUsingNightModeResources()) {
-                                window.updateStatusBarColor(
-                                    getThemeColor(R.attr.headerBackgroundColor),
-                                    true,
-                                )
+                                window.updateStatusBarAppearance(true)
                             }
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                                 window?.isNavigationBarContrastEnforced =
@@ -368,10 +362,7 @@ open class MainActivity :
                     override fun onDrawerOpened(drawerView: View) {
                         hideKeyboard()
                         if (!isUsingNightModeResources()) {
-                            window.updateStatusBarColor(
-                                getThemeColor(R.attr.colorPrimaryDark),
-                                false,
-                            )
+                            window.updateStatusBarAppearance(false)
                         }
                         isOpeningDrawer = null
                         drawerFragment?.updatePromo()
@@ -379,10 +370,7 @@ open class MainActivity :
 
                     override fun onDrawerClosed(drawerView: View) {
                         if (!isUsingNightModeResources()) {
-                            window.updateStatusBarColor(
-                                getThemeColor(R.attr.headerBackgroundColor),
-                                true,
-                            )
+                            window.updateStatusBarAppearance(true)
                         }
                         isOpeningDrawer = null
                     }

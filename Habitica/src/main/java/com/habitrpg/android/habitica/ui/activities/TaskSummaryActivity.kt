@@ -52,7 +52,7 @@ import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.data.SocialRepository
 import com.habitrpg.android.habitica.data.TaskRepository
 import com.habitrpg.android.habitica.data.UserRepository
-import com.habitrpg.android.habitica.extensions.updateStatusBarColor
+import com.habitrpg.android.habitica.extensions.updateStatusBarAppearance
 import com.habitrpg.android.habitica.helpers.TaskDescriptionBuilder
 import com.habitrpg.android.habitica.models.members.Member
 import com.habitrpg.android.habitica.ui.activities.TaskFormActivity.Companion.TASK_VALUE_KEY
@@ -127,21 +127,7 @@ class TaskSummaryActivity : ComposeActivity() {
     ) {
         super.loadTheme(sharedPreferences, forced)
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            window.updateStatusBarColor(
-                ContextCompat.getColor(
-                    this,
-                    when {
-                        this.viewModel.taskValue < -20 -> R.color.maroon_50
-                        this.viewModel.taskValue < -10 -> R.color.red_50
-                        this.viewModel.taskValue < -1 -> R.color.orange_50
-                        this.viewModel.taskValue < 1 -> R.color.yellow_10
-                        this.viewModel.taskValue < 5 -> R.color.green_50
-                        this.viewModel.taskValue < 10 -> R.color.teal_50
-                        else -> R.color.blue_50
-                    },
-                ),
-                false,
-            )
+            window.updateStatusBarAppearance(false)
         }
     }
 }

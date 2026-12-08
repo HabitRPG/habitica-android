@@ -8,7 +8,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.extensions.setNavigationBarDarkIcons
-import com.habitrpg.android.habitica.extensions.updateStatusBarColor
+import com.habitrpg.android.habitica.extensions.updateStatusBarAppearance
 import com.habitrpg.android.habitica.helpers.AppConfigManager
 
 abstract class PurchaseActivity : BaseActivity() {
@@ -44,7 +44,7 @@ abstract class PurchaseActivity : BaseActivity() {
             controller.isAppearanceLightStatusBars = false
             window.setNavigationBarDarkIcons(false)
         } else {
-            window.updateStatusBarColor(color, false)
+            window.updateStatusBarAppearance(false)
         }
         findViewById<View>(R.id.appbar).setBackgroundColor(color)
     }
