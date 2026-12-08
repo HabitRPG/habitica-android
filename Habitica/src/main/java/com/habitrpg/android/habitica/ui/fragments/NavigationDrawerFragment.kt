@@ -675,11 +675,7 @@ class NavigationDrawerFragment : DialogFragment() {
         }
 
         if (transitionId != null) {
-            if (bundle != null) {
-                MainNavigationController.navigate(transitionId, bundle)
-            } else {
-                MainNavigationController.navigate(transitionId)
-            }
+            MainNavigationController.navigateTopLevel(transitionId, bundle)
         }
     }
 

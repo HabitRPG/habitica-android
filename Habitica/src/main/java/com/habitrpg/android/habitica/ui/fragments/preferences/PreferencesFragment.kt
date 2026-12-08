@@ -176,7 +176,8 @@ class PreferencesFragment :
                 val isPlayerOptedOutOfClass = user?.preferences?.disableClasses ?: false
                 val isClassSelected = user?.flags?.classSelected ?: false
                 val bundle = Bundle()
-                bundle.putBoolean("isInitialSelection", isClassSelected)
+                bundle.putBoolean("isClassSelected", isClassSelected)
+                bundle.putString("currentClass", user?.stats?.habitClass)
                 val intent = Intent(activity, ClassSelectionActivity::class.java)
                 intent.putExtras(bundle)
 

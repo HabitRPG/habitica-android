@@ -59,6 +59,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Cache
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -235,7 +236,10 @@ class ApiClientImpl(
                 .readTimeout(60, TimeUnit.SECONDS)
                 .build()
 
-        val server = Server(this.hostConfig.address)
+        var server = Server(this.hostConfig.address)
+        if (server.toString().toHttpUrlOrNull() == null) {
+            server = Server(context.getString(com.habitrpg.common.habitica.R.string.base_url))
+        }
 
         retrofitAdapter =
             Retrofit
@@ -1014,7 +1018,7 @@ class ApiClientImpl(
 
     override suspend fun getTeamPlans(): List<TeamPlan>? = process { apiService.getTeamPlans() }
 
-    override suspend fun getTeamPlanTasks(teamID: String): TaskList? = processResponse(apiService.getTeamPlanTasks(teamID))
+    override suspend fun getTeamPlanTasks(teamID: String): TaskList? = process { apiService.getTeamPlanTasks(teamID) }
 
     override suspend fun assignToTask(
         taskId: String,

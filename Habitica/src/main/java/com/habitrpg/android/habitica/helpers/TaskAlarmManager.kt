@@ -102,11 +102,10 @@ class TaskAlarmManager(
     }
 
     fun removeAlarmsForTask(task: Task) {
+        // Copy on the caller's thread: the task form keeps editing this list while the IO coroutine runs
+        val reminders = task.reminders?.toList() ?: return
         scope.launchCatching(context = Dispatchers.IO) {
-            task.reminders?.let { reminders ->
-                // Remove not only the immediate reminder, but also the next however many (upcomingReminderOccurrencesToSchedule) reminders
-                reminders.forEach { removeAlarmForRemindersItem(it) }
-            }
+            reminders.forEach { removeAlarmForRemindersItem(it) }
         }
     }
 

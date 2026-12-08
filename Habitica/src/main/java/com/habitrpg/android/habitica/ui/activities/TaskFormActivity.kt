@@ -191,7 +191,12 @@ class TaskFormActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         overrideModernHeader = false
-        val bundle = intent.extras ?: return
+        val bundle = intent.extras
+        if (bundle == null) {
+            super.onCreate(savedInstanceState)
+            finish()
+            return
+        }
 
         val taskId = bundle.getString(TASK_ID_KEY)
         groupID = bundle.getString(GROUP_ID_KEY)

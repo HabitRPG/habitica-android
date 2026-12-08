@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.navArgs
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayoutMediator
 import com.habitrpg.android.habitica.R
@@ -22,7 +21,6 @@ import com.habitrpg.common.habitica.helpers.ExceptionHandler
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
-import java.lang.reflect.InvocationTargetException
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -71,20 +69,6 @@ class GiftGemsActivity : PurchaseActivity() {
 
         giftedUserID = intent.getStringExtra("userID")
         giftedUsername = intent.getStringExtra("username")
-        if (giftedUserID.isNullOrBlank()) {
-            try {
-                giftedUserID = navArgs<GiftSubscriptionActivityArgs>().value.userID
-            } catch (_: InvocationTargetException) {
-                // user ID wasn't passed as nav arg
-            }
-        }
-        if (giftedUsername.isNullOrBlank()) {
-            try {
-                giftedUsername = navArgs<GiftSubscriptionActivityArgs>().value.username
-            } catch (_: InvocationTargetException) {
-                // username wasn't passed as nav arg
-            }
-        }
 
         if (giftedUsername.isNullOrBlank() && giftedUserID.isNullOrBlank()) {
             showMemberLoadingErrorDialog()

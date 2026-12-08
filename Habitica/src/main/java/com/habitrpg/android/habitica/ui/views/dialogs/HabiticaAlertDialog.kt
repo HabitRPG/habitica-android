@@ -332,7 +332,12 @@ open class HabiticaAlertDialog(
                                     ((dialogQueue[0].context as? ContextThemeWrapper)?.baseContext as? Activity)?.isFinishing == false
                             )
                         ) {
-                            dialogQueue[0].show()
+                            val next = dialogQueue[0]
+                            try {
+                                next.show()
+                            } catch (_: BadTokenException) {
+                                showNextInQueue(next)
+                            }
                         }
                     }
                 }

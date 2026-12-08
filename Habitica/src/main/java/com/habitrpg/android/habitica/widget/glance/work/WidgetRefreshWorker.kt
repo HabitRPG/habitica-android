@@ -1,5 +1,6 @@
 package com.habitrpg.android.habitica.widget.glance.work
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -40,7 +41,16 @@ class WidgetRefreshWorker(
         private const val HYDRATION_WORK_NAME = "habitica_widget_hydrate"
         private const val REFRESH_INTERVAL_MINUTES = 15L
 
+        // Only keep the 15 minute job while a widget exists: otherwise it cold-starts the process for nothing
         fun enqueue(context: Context) {
+            val widgetManager = AppWidgetManager.getInstance(context)
+            val hasWidgets =
+                widgetManager.getInstalledProvidersForPackage(context.packageName, null)
+                    .any { widgetManager.getAppWidgetIds(it.provider).isNotEmpty() }
+            if (!hasWidgets) {
+                WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+                return
+            }
             val constraints =
                 Constraints
                     .Builder()

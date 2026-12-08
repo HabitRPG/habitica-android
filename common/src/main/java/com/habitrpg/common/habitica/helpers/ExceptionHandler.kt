@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.net.SocketException
+import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
@@ -36,16 +37,20 @@ class ExceptionHandler {
                 }
             } else {
                 Log.e("ObservableError", Log.getStackTraceString(throwable))
-                if (throwable !is CancellationException &&
-                    throwable !is UnknownHostException &&
-                    throwable !is SocketException &&
-                    throwable.message?.endsWith(" was cancelled") != true &&
-                    throwable.message != "rememberCoroutineScope left the composition"
-                ) {
+                if (!isExpected(throwable)) {
                     instance.exceptionLogger?.invoke(throwable)
                 }
             }
         }
+
+        // Cancellations and flaky connections are normal operation, not bugs worth a crash report
+        fun isExpected(throwable: Throwable): Boolean =
+            throwable is CancellationException ||
+                throwable is UnknownHostException ||
+                throwable is SocketException ||
+                throwable is SocketTimeoutException ||
+                throwable.message?.endsWith(" was cancelled") == true ||
+                throwable.message == "rememberCoroutineScope left the composition"
     }
 }
 

@@ -384,7 +384,7 @@
             app:argType="boolean"
             android:defaultValue="false" />
         <argument
-            android:name="className"
+            android:name="currentClass"
             app:argType="string"
             android:defaultValue="warrior" />
     </activity>

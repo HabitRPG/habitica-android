@@ -2,6 +2,7 @@ package com.habitrpg.android.habitica.ui.activities
 
 import android.content.Context
 import android.content.Intent
+import androidx.core.content.IntentCompat
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -488,7 +489,7 @@ class ChallengeFormActivity : BaseActivity() {
                         removeTaskFromList(taskId)
                     }
                 } else {
-                    val task = it.data?.getParcelableExtra(TaskFormActivity.PARCELABLE_TASK, Task::class.java)
+                    val task = it.data?.let { data -> IntentCompat.getParcelableExtra(data, TaskFormActivity.PARCELABLE_TASK, Task::class.java) }
                     if (task != null) {
                         addOrUpdateTaskInList(task)
                     }

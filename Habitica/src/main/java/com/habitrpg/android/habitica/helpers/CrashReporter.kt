@@ -5,6 +5,7 @@ import androidx.preference.PreferenceManager
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.crashlytics.crashlytics
+import com.habitrpg.common.habitica.helpers.ExceptionHandler
 import javax.inject.Inject
 
 interface CrashReporter {
@@ -71,6 +72,7 @@ class FirebaseCrashReporter
         }
 
         override fun logException(throwable: Throwable) {
+            if (ExceptionHandler.isExpected(throwable)) return
             FirebaseCrashlytics.getInstance().recordException(throwable)
         }
 

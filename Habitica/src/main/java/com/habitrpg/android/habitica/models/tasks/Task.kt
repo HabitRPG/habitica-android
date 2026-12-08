@@ -1,6 +1,7 @@
 package com.habitrpg.android.habitica.models.tasks
 
 import android.os.Parcel
+import androidx.core.os.ParcelCompat
 import android.os.Parcelable
 import android.text.Spanned
 import com.habitrpg.android.habitica.R
@@ -749,7 +750,7 @@ open class Task :
         this.type = TaskType.from(`in`.readString() ?: "")
         this.value = `in`.readDouble()
         this.tags = RealmList()
-        `in`.readList(this.tags as MutableList<Tag>, TaskTag::class.java.classLoader, Tag::class.java)
+        ParcelCompat.readList(`in`, this.tags as MutableList<Tag>, TaskTag::class.java.classLoader, Tag::class.java)
         val tmpDateCreated = `in`.readLong()
         this.dateCreated = if (tmpDateCreated == -1L) null else Date(tmpDateCreated)
         this.position = `in`.readInt()
@@ -757,9 +758,9 @@ open class Task :
         this.down = `in`.readValue(Boolean::class.java.classLoader) as? Boolean ?: false
         this.completed = `in`.readByte().toInt() != 0
         this.checklist = RealmList()
-        `in`.readList(this.checklist as MutableList<ChecklistItem>, ChecklistItem::class.java.classLoader, ChecklistItem::class.java)
+        ParcelCompat.readList(`in`, this.checklist as MutableList<ChecklistItem>, ChecklistItem::class.java.classLoader, ChecklistItem::class.java)
         this.reminders = RealmList()
-        `in`.readList(this.reminders as MutableList<RemindersItem>, RemindersItem::class.java.classLoader, RemindersItem::class.java)
+        ParcelCompat.readList(`in`, this.reminders as MutableList<RemindersItem>, RemindersItem::class.java.classLoader, RemindersItem::class.java)
         this.frequency = Frequency.from(`in`.readString() ?: "")
         this.everyX = `in`.readValue(Int::class.java.classLoader) as? Int ?: 1
         this.daysOfMonthString = `in`.readString()
@@ -767,7 +768,7 @@ open class Task :
         this.streak = `in`.readValue(Int::class.java.classLoader) as? Int ?: 0
         val tmpStartDate = `in`.readLong()
         this.startDate = if (tmpStartDate == -1L) null else Date(tmpStartDate)
-        this.repeat = `in`.readParcelable(Days::class.java.classLoader, Days::class.java)
+        this.repeat = ParcelCompat.readParcelable(`in`, Days::class.java.classLoader, Days::class.java)
         val tmpDuedate = `in`.readLong()
         this.dueDate = if (tmpDuedate == -1L) null else Date(tmpDuedate)
         this.id = `in`.readString()

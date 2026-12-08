@@ -6,9 +6,11 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import androidx.core.net.toUri
+import androidx.navigation.ActivityNavigator
 import androidx.navigation.NavController
 import androidx.navigation.NavDeepLinkRequest
 import androidx.navigation.NavDirections
+import androidx.navigation.navOptions
 import java.lang.ref.WeakReference
 import java.util.Date
 import kotlin.math.abs
@@ -29,6 +31,15 @@ object MainNavigationController : Navigator {
     val rootDestinationId: Int
         get() = navController?.graph?.startDestinationId ?: 0
 
+    // Every back stack entry is saved into the activity state; too many overflow the binder limit (TransactionTooLargeException).
+    private const val MAX_BACK_STACK_SIZE = 20
+
+    private fun trimBackStack() {
+        if ((navController?.currentBackStack?.value?.size ?: 0) > MAX_BACK_STACK_SIZE) {
+            navController?.popBackStack(destinationId = rootDestinationId, false)
+        }
+    }
+
     fun setup(navController: NavController) {
         controllerReference = WeakReference(navController)
     }
@@ -43,13 +54,39 @@ object MainNavigationController : Navigator {
     override fun navigate(
         transactionId: Int,
         args: Bundle?,
+    ) = navigate(transactionId, args, false)
+
+    /**
+     * For drawer entries: pops back to the root screen and reuses the destination if it is already on top,
+     * so switching between top-level screens doesn't grow the back stack.
+     */
+    fun navigateTopLevel(
+        transactionId: Int,
+        args: Bundle? = null,
+    ) = navigate(transactionId, args, true)
+
+    private fun navigate(
+        transactionId: Int,
+        args: Bundle?,
+        topLevel: Boolean,
     ) {
         if (abs((lastNavigation?.time ?: 0) - Date().time) > 500) {
             lastNavigation = Date()
             try {
-                if ((navController?.currentBackStack?.value?.size ?: 0) > 60) {
-                    navController?.popBackStack(destinationId = rootDestinationId, false)
+                // Activities open on top of the current screen, so leave the back stack alone for them
+                val isFragmentDestination = navController?.graph?.findNode(transactionId) !is ActivityNavigator.Destination
+                if ((topLevel && isFragmentDestination) || transactionId == rootDestinationId) {
+                    navController?.navigate(
+                        transactionId,
+                        args,
+                        navOptions {
+                            popUpTo(rootDestinationId) { inclusive = false }
+                            launchSingleTop = true
+                        },
+                    )
+                    return
                 }
+                trimBackStack()
                 navController?.navigate(transactionId, args)
             } catch (e: IllegalArgumentException) {
                 Log.e("Main Navigation", e.localizedMessage ?: "")
@@ -64,9 +101,7 @@ object MainNavigationController : Navigator {
             lastNavigation = Date()
             try {
                 navController?.navigate(directions)
-                if ((navController?.currentBackStack?.value?.size ?: 0) > 60) {
-                    navController?.popBackStack(destinationId = rootDestinationId, false)
-                }
+                trimBackStack()
             } catch (e: IllegalArgumentException) {
                 Log.e("Main Navigation", e.localizedMessage ?: "")
             }
@@ -87,6 +122,7 @@ object MainNavigationController : Navigator {
 
     override fun navigate(uri: Uri) {
         if (navController?.graph?.hasDeepLink(uri) == true) {
+            trimBackStack()
             navController?.navigate(uri)
         } else {
             val intent = Intent(Intent.ACTION_VIEW, uri)
@@ -99,6 +135,7 @@ object MainNavigationController : Navigator {
 
     override fun navigate(request: NavDeepLinkRequest) {
         if (navController?.graph?.hasDeepLink(request) == true) {
+            trimBackStack()
             navController?.navigate(request)
         }
     }

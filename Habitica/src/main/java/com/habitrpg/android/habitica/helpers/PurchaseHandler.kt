@@ -164,8 +164,12 @@ class PurchaseHandler(
                 }
             }
 
+            // Device state (no Google account, no Play Store, offline), not an app bug
             BillingClient.BillingResponseCode.USER_CANCELED,
             BillingClient.BillingResponseCode.SERVICE_DISCONNECTED,
+            BillingClient.BillingResponseCode.BILLING_UNAVAILABLE,
+            BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
+            BillingClient.BillingResponseCode.NETWORK_ERROR,
             -> {
                 return
             }

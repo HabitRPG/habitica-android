@@ -41,6 +41,7 @@ import com.habitrpg.common.habitica.helpers.MarkdownParser
 import com.habitrpg.common.habitica.helpers.launchCatching
 import dagger.hilt.android.HiltAndroidApp
 import io.realm.Realm
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import java.lang.ref.WeakReference
 import java.util.Date
@@ -113,7 +114,8 @@ abstract class HabiticaBaseApplication :
     internal lateinit var appConfigManager: AppConfigManager
 
     @Inject
-    internal lateinit var clearables: Set<@JvmSuppressWildcards com.habitrpg.common.habitica.helpers.Clearable>
+    // Lazy: building the set opens Realm on the main thread, which caused ANRs on every process start
+    internal lateinit var clearables: dagger.Lazy<Set<@JvmSuppressWildcards com.habitrpg.common.habitica.helpers.Clearable>>
 
     private lateinit var lifecycleTracker: ApplicationLifecycleTracker
 
@@ -144,7 +146,9 @@ abstract class HabiticaBaseApplication :
             crashReporter.logException(it)
         }
 
-        WidgetRefreshWorker.enqueue(this)
+        MainScope().launchCatching(context = Dispatchers.IO) {
+            WidgetRefreshWorker.enqueue(this@HabiticaBaseApplication)
+        }
         WidgetDataCoordinator.start(this)
         MainScope().launchCatching {
             LegacyWidgetMigration.runIfNeeded(this@HabiticaBaseApplication)
@@ -359,7 +363,7 @@ abstract class HabiticaBaseApplication :
                 val preferences = PreferenceManager.getDefaultSharedPreferences(context)
                 val instance = getInstance(context)
 
-                instance?.clearables?.forEach { it.clear() }
+                instance?.clearables?.get()?.forEach { it.clear() }
 
                 val pushManager = instance?.pushNotificationManager
                 val deviceToken = preferences.getString(DEVICE_TOKEN_PREFERENCE_KEY, "") ?: ""

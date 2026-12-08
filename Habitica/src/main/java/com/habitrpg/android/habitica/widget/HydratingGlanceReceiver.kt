@@ -13,5 +13,6 @@ abstract class HydratingGlanceReceiver : GlanceAppWidgetReceiver() {
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
         WidgetRefreshWorker.enqueueHydration(context)
+        WidgetRefreshWorker.enqueue(context)
     }
 }

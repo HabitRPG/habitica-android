@@ -73,6 +73,7 @@ import com.habitrpg.android.habitica.extensions.updateStatusBarAppearance
 import com.habitrpg.android.habitica.helpers.AppConfigManager
 import com.habitrpg.android.habitica.helpers.CrashReporter
 import com.habitrpg.android.habitica.helpers.NotificationOpenHandler
+import com.habitrpg.android.habitica.helpers.PurchaseHandler
 import com.habitrpg.android.habitica.helpers.SoundManager
 import com.habitrpg.android.habitica.helpers.collectAsStateLifecycleAware
 import com.habitrpg.android.habitica.interactors.DisplayItemDropUseCase
@@ -160,6 +161,10 @@ open class MainActivity :
 
     @Inject
     internal lateinit var appConfigManager: AppConfigManager
+
+    // Injecting it starts the billing connection, so pending purchases get processed and acknowledged on launch
+    @Inject
+    internal lateinit var purchaseHandler: PurchaseHandler
 
     @Inject
     lateinit var sharedPreferences: SharedPreferences
@@ -497,7 +502,8 @@ open class MainActivity :
                     onClassSelectionClicked = {
                         val bundle = Bundle()
                         val isClassSelected = user?.flags?.classSelected ?: false
-                        bundle.putBoolean("isInitialSelection", isClassSelected)
+                        bundle.putBoolean("isClassSelected", isClassSelected)
+                        bundle.putString("currentClass", user?.stats?.habitClass)
                         val intent = Intent(this@MainActivity, ClassSelectionActivity::class.java)
                         intent.putExtras(bundle)
                         classSelectionResult.launch(intent)

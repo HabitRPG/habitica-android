@@ -31,9 +31,10 @@ open class RepositoryModule {
                 .deleteRealmIfMigrationNeeded()
                 .allowWritesOnUiThread(true)
                 .compactOnLaunch { totalBytes, usedBytes ->
-                    // Compact if the file is over 100MB in size and less than 50% 'used'
-                    val oneHundredMB = 50 * 1024 * 1024
-                    (totalBytes > oneHundredMB) && (usedBytes / totalBytes) < 0.5
+                    // Compact if the file is over 50MB in size and less than 50% 'used'.
+                    // Must be floating point division: Long division is always 0, which compacted on every cold start.
+                    val fiftyMB = 50 * 1024 * 1024
+                    (totalBytes > fiftyMB) && (usedBytes.toDouble() / totalBytes) < 0.5
                 }
         val config = builder.build()
         Realm.setDefaultConfiguration(config)

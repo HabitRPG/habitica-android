@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.navArgs
 import com.android.billingclient.api.ProductDetails
 import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.data.SocialRepository
@@ -21,7 +20,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.lang.reflect.InvocationTargetException
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -64,20 +62,6 @@ class GiftSubscriptionActivity : PurchaseActivity() {
 
         giftedUserID = intent.getStringExtra("userID")
         giftedUsername = intent.getStringExtra("username")
-        if (giftedUserID.isNullOrBlank()) {
-            try {
-                giftedUserID = navArgs<GiftSubscriptionActivityArgs>().value.userID
-            } catch (_: InvocationTargetException) {
-                // user ID wasn't passed as nav arg
-            }
-        }
-        if (giftedUsername.isNullOrBlank()) {
-            try {
-                giftedUsername = navArgs<GiftSubscriptionActivityArgs>().value.username
-            } catch (_: InvocationTargetException) {
-                // username wasn't passed as nav arg
-            }
-        }
 
         if (giftedUsername.isNullOrBlank() && giftedUserID.isNullOrBlank()) {
             showMemberLoadingErrorDialog()

@@ -13,7 +13,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.navArgs
 import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.databinding.ActivityClassSelectionBinding
 import com.habitrpg.android.habitica.extensions.consumeWindowInsetsAbove30
@@ -85,9 +84,9 @@ class ClassSelectionActivity : BaseActivity() {
             window.isNavigationBarContrastEnforced = false
         }
 
-        val args = navArgs<ClassSelectionActivityArgs>().value
-        isClassSelected = args.isClassSelected
-        currentClass = args.className
+        // navArgs throws when the intent has no extras
+        isClassSelected = intent.getBooleanExtra("isClassSelected", false)
+        currentClass = intent.getStringExtra("currentClass") ?: "warrior"
         newClass = currentClass ?: "healer"
 
         userViewModel.user.observe(this) {
