@@ -97,7 +97,7 @@ class ChallengesOverviewFragment : BaseMainFragment<FragmentViewpagerBinding>() 
             }
 
             R.id.action_reload -> {
-                getActiveFragment()?.retrieveChallengesPage()
+                getActiveFragment()?.onRefresh()
                 return true
             }
 

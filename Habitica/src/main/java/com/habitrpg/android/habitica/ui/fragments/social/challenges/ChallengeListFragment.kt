@@ -55,6 +55,10 @@ class ChallengeListFragment :
 
     private var nextPageToLoad = 0
     private var loadedAllData = false
+    private val pagedChallengeIds = mutableSetOf<String>()
+    private val shownPagedChallengeIds = mutableSetOf<String>()
+    private var pagingGeneration = 0
+    private var loadingPage = -1
 
     private var challenges: List<Challenge>? = null
     private var filterGroups: MutableList<Group>? = null
@@ -67,6 +71,8 @@ class ChallengeListFragment :
     }
 
     override fun onDestroy() {
+        pagingGeneration += 1
+        loadingPage = -1
         challengeRepository.close()
         socialRepository.close()
         userRepository.close()
@@ -84,6 +90,7 @@ class ChallengeListFragment :
 
         challengeAdapter = ChallengesListViewAdapter(viewUserChallengesOnly, userViewModel.userID)
         challengeAdapter?.onOpenChallengeFragment = { openDetailFragment(it) }
+        filterOptions?.let { challengeAdapter?.filter(it) }
         binding?.refreshLayout?.setOnRefreshListener(this)
 
         if (viewUserChallengesOnly) {
@@ -131,7 +138,7 @@ class ChallengeListFragment :
 
         binding?.recyclerView?.itemAnimator = SafeDefaultItemAnimator()
 
-        challengeAdapter?.updateUnfilteredData(challenges)
+        challengeAdapter?.updateUnfilteredData(visibleChallenges(challenges))
         loadLocalChallenges()
 
         binding?.recyclerView?.addOnScrollListener(
@@ -166,6 +173,8 @@ class ChallengeListFragment :
     }
 
     override fun onRefresh() {
+        pagingGeneration += 1
+        loadingPage = -1
         nextPageToLoad = 0
         loadedAllData = false
         retrieveChallengesPage(true)
@@ -188,24 +197,75 @@ class ChallengeListFragment :
                     retrieveChallengesPage()
                 }
                 this@ChallengeListFragment.challenges = challenges
-                challengeAdapter?.updateUnfilteredData(challenges)
+                if (updateShownPagedRows(challenges)) {
+                    onRefresh()
+                }
+                challengeAdapter?.updateUnfilteredData(visibleChallenges(challenges))
             }
         }
+    }
+
+    private fun updateShownPagedRows(challenges: List<Challenge>): Boolean {
+        if (viewUserChallengesOnly) {
+            return false
+        }
+        val ids = challenges.mapNotNullTo(HashSet()) { it.id }
+        val removed = loadingPage != 0 && shownPagedChallengeIds.any { !ids.contains(it) }
+        shownPagedChallengeIds.retainAll(ids)
+        pagedChallengeIds.filterTo(shownPagedChallengeIds) { ids.contains(it) }
+        return removed
+    }
+
+    private fun visibleChallenges(challenges: List<Challenge>?): List<Challenge>? {
+        val options = filterOptions
+        val showsOwnChallenges =
+            options != null &&
+                ((options.showOwned && !options.notOwned) || (options.showParticipating && !options.notParticipating))
+        if (challenges == null || viewUserChallengesOnly || pagedChallengeIds.isEmpty() || showsOwnChallenges) {
+            return challenges
+        }
+        val lastPaged = challenges.indexOfLast { pagedChallengeIds.contains(it.id) }
+        return if (lastPaged < 0) challenges else challenges.take(lastPaged + 1)
     }
 
     internal fun retrieveChallengesPage(forced: Boolean = false) {
         if ((!forced && binding?.refreshLayout?.isRefreshing == true) || loadedAllData || !this::challengeRepository.isInitialized) {
             return
         }
+        val page = nextPageToLoad
+        val generation = pagingGeneration
         setRefreshing(true)
-        lifecycleScope.launchCatching {
-            val challenges =
-                challengeRepository.retrieveChallenges(nextPageToLoad, viewUserChallengesOnly)
+        if (page == loadingPage) {
+            return
+        }
+        loadingPage = page
+        lifecycleScope.launchCatching({
+            if (generation == pagingGeneration) {
+                loadingPage = -1
+                setRefreshing(false)
+            }
+        }) {
+            val challenges = challengeRepository.retrieveChallenges(page, viewUserChallengesOnly)
+            if (generation != pagingGeneration) {
+                return@launchCatching
+            }
+            loadingPage = -1
             setRefreshing(false)
-            if ((challenges?.size ?: 0) < 10) {
+            if (challenges == null) {
+                return@launchCatching
+            }
+            if (page == 0) {
+                pagedChallengeIds.clear()
+                shownPagedChallengeIds.clear()
+            }
+            challenges.mapNotNullTo(pagedChallengeIds) { it.id }
+            if (challenges.size < 10) {
                 loadedAllData = true
             }
-            nextPageToLoad += 1
+            nextPageToLoad = page + 1
+            val localChallenges = this@ChallengeListFragment.challenges
+            localChallenges?.let { updateShownPagedRows(it) }
+            challengeAdapter?.updateUnfilteredData(visibleChallenges(localChallenges))
         }
     }
 
@@ -228,6 +288,7 @@ class ChallengeListFragment :
     private fun changeFilter(challengeFilterOptions: ChallengeFilterOptions) {
         filterOptions = challengeFilterOptions
         challengeAdapter?.filter(challengeFilterOptions)
+        challengeAdapter?.updateUnfilteredData(visibleChallenges(challenges))
         updateFilterBadge()
     }
 
