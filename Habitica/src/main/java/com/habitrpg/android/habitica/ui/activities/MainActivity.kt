@@ -581,7 +581,18 @@ open class MainActivity :
         // Sync the toggle state after onRestoreInstanceState has occurred.
         drawerToggle?.syncState()
 
-        launchScreen = viewModel.launchScreen
+        if (savedInstanceState?.getBoolean(LAUNCH_SCREEN_HANDLED) != true) {
+            launchScreen = viewModel.launchScreen
+        }
+        if (savedInstanceState?.containsKey(LAST_NOTIFICATION_OPEN) == true) {
+            lastNotificationOpen = savedInstanceState.getLong(LAST_NOTIFICATION_OPEN)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(LAUNCH_SCREEN_HANDLED, launchScreen == null)
+        lastNotificationOpen?.let { outState.putLong(LAST_NOTIFICATION_OPEN, it) }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -1186,6 +1197,8 @@ open class MainActivity :
     companion object {
         private const val PERSISTENT_DRAWER_MIN_WIDTH_DP = 600
         private const val DEFAULT_SCRIM_COLOR = 0x99000000.toInt()
+        private const val LAUNCH_SCREEN_HANDLED = "launchScreenHandled"
+        private const val LAST_NOTIFICATION_OPEN = "lastNotificationOpen"
         const val OPEN_TASK_FORM_TYPE = "openTaskFormType"
         const val LAUNCH_USER_ID = "userid"
         const val LAUNCH_API_KEY = "apikey"

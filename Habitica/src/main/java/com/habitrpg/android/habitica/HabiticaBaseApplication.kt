@@ -131,6 +131,7 @@ abstract class HabiticaBaseApplication :
             } catch (ignored: Resources.NotFoundException) {
             }
         }
+        applyThemeMode(sharedPrefs.getString("theme_mode", "system"))
         registerActivityLifecycleCallbacks(this)
         setLocale()
         setupLocaleChangeListener()
@@ -348,6 +349,16 @@ abstract class HabiticaBaseApplication :
 
     companion object {
         fun getInstance(context: Context): HabiticaBaseApplication? = context.applicationContext as? HabiticaBaseApplication
+
+        fun applyThemeMode(themeMode: String?) {
+            AppCompatDelegate.setDefaultNightMode(
+                when (themeMode) {
+                    "light" -> AppCompatDelegate.MODE_NIGHT_NO
+                    "dark" -> AppCompatDelegate.MODE_NIGHT_YES
+                    else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                },
+            )
+        }
 
         fun deleteDatabase(context: Context) {
             val realm = Realm.getDefaultInstance()

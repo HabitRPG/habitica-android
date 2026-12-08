@@ -425,8 +425,9 @@ class PreferencesFragment :
             }
 
             "theme_mode" -> {
-                val activity = activity as? PrefsActivity ?: return
-                activity.reload()
+                val themeModePreference = findPreference<ListPreference>(key)
+                themeModePreference?.summary = themeModePreference?.entry
+                HabiticaBaseApplication.applyThemeMode(sharedPreferences.getString(key, "system"))
             }
 
             "server_url" -> {
