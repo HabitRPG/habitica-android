@@ -112,7 +112,7 @@ fun computeNeedsCron(
     if (user.needsCron) return true
     val lastCron = user.lastCron ?: return false
     val dayStart = user.preferences?.dayStart ?: 0
-    return lastCron.time < CronBoundaryRefreshWorker.lastBoundaryMillis(dayStart, now)
+    return lastCron.time < CronBoundaryRefreshWorker.lastDayStartMillis(dayStart, now)
 }
 
 suspend fun loadTaskListStateOrNull(
