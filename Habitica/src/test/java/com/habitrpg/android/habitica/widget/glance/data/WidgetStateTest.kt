@@ -108,6 +108,20 @@ class WidgetStateTest :
                 computeNeedsCron(user(Date(millisAt(10, 5)), dayStart = 4), now = millisAt(10, 9)) shouldBe false
             }
 
+            "be false if cron ran within the buffer after the day start" {
+                computeNeedsCron(user(Date(millisAt(10, 4, 1)), dayStart = 4), now = millisAt(10, 9)) shouldBe false
+            }
+
+            "be false if cron ran exactly at the day start" {
+                computeNeedsCron(user(Date(millisAt(10, 4)), dayStart = 4), now = millisAt(10, 9)) shouldBe false
+                computeNeedsCron(user(Date(millisAt(10, 4) - 1), dayStart = 4), now = millisAt(10, 9)) shouldBe true
+            }
+
+            "keep the previous day until the buffer passed" {
+                computeNeedsCron(user(Date(millisAt(9, 5)), dayStart = 4), now = millisAt(10, 4, 1)) shouldBe false
+                computeNeedsCron(user(Date(millisAt(9, 5)), dayStart = 4), now = millisAt(10, 4, 2)) shouldBe true
+            }
+
             "be true if cron ran before the last day start" {
                 computeNeedsCron(user(Date(millisAt(9, 23)), dayStart = 4), now = millisAt(10, 9)) shouldBe true
             }

@@ -21,6 +21,7 @@ import com.habitrpg.android.habitica.widget.glance.widgets.HabitButtonGlanceWidg
 import com.habitrpg.android.habitica.widget.glance.widgets.TodoTaskListGlanceWidget
 import com.habitrpg.shared.habitica.models.tasks.TaskType
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
 
@@ -48,26 +49,28 @@ object WidgetSnapshotPublisher {
                 } ?: return@forEach
             val up = task.up == true
             val down = task.down == true
-            var changed = false
-            WidgetStateWriter.edit(context, id) { prefs ->
-                if (prefs[HabitButtonWidgetCache.KEY_TEXT] != task.text ||
-                    prefs[HabitButtonWidgetCache.KEY_VALUE] != task.value ||
-                    prefs[HabitButtonWidgetCache.KEY_UP] != up ||
-                    prefs[HabitButtonWidgetCache.KEY_DOWN] != down
-                ) {
-                    prefs[HabitButtonWidgetCache.KEY_TASK_ID] = task.id ?: taskId
-                    prefs[HabitButtonWidgetCache.KEY_TEXT] = task.text
-                    prefs[HabitButtonWidgetCache.KEY_VALUE] = task.value
-                    prefs[HabitButtonWidgetCache.KEY_UP] = up
-                    prefs[HabitButtonWidgetCache.KEY_DOWN] = down
-                    changed = true
+            withContext(NonCancellable) {
+                var changed = false
+                WidgetStateWriter.edit(context, id) { prefs ->
+                    if (prefs[HabitButtonWidgetCache.KEY_TEXT] != task.text ||
+                        prefs[HabitButtonWidgetCache.KEY_VALUE] != task.value ||
+                        prefs[HabitButtonWidgetCache.KEY_UP] != up ||
+                        prefs[HabitButtonWidgetCache.KEY_DOWN] != down
+                    ) {
+                        prefs[HabitButtonWidgetCache.KEY_TASK_ID] = task.id ?: taskId
+                        prefs[HabitButtonWidgetCache.KEY_TEXT] = task.text
+                        prefs[HabitButtonWidgetCache.KEY_VALUE] = task.value
+                        prefs[HabitButtonWidgetCache.KEY_UP] = up
+                        prefs[HabitButtonWidgetCache.KEY_DOWN] = down
+                        changed = true
+                    }
+                    if (prefs[WidgetSnapshotStore.configKey] != config) {
+                        prefs[WidgetSnapshotStore.configKey] = config
+                        changed = true
+                    }
                 }
-                if (prefs[WidgetSnapshotStore.configKey] != config) {
-                    prefs[WidgetSnapshotStore.configKey] = config
-                    changed = true
-                }
+                if (changed) widget.update(context, id)
             }
-            if (changed) widget.update(context, id)
         }
     }
 
@@ -128,18 +131,20 @@ object WidgetSnapshotPublisher {
         val manager = GlanceAppWidgetManager(context)
         val config = WidgetSnapshotStore.configFingerprint(context)
         manager.getGlanceIds(widget.javaClass).forEach { id ->
-            var changed = false
-            WidgetStateWriter.edit(context, id) { prefs ->
-                if (prefs[key] != json) {
-                    prefs[key] = json
-                    changed = true
+            withContext(NonCancellable) {
+                var changed = false
+                WidgetStateWriter.edit(context, id) { prefs ->
+                    if (prefs[key] != json) {
+                        prefs[key] = json
+                        changed = true
+                    }
+                    if (prefs[WidgetSnapshotStore.configKey] != config) {
+                        prefs[WidgetSnapshotStore.configKey] = config
+                        changed = true
+                    }
                 }
-                if (prefs[WidgetSnapshotStore.configKey] != config) {
-                    prefs[WidgetSnapshotStore.configKey] = config
-                    changed = true
-                }
+                if (changed) widget.update(context, id)
             }
-            if (changed) widget.update(context, id)
         }
     }
 
@@ -151,18 +156,20 @@ object WidgetSnapshotPublisher {
         val manager = GlanceAppWidgetManager(context)
         var removedAny = false
         manager.getGlanceIds(widget.javaClass).forEach { id ->
-            var changed = false
-            WidgetStateWriter.edit(context, id) { prefs ->
-                val current = WidgetSnapshotStore.taskListFrom(prefs) ?: return@edit
-                if (current.tasks.any { it.id == taskId }) {
-                    val next = current.copy(tasks = current.tasks.filterNot { it.id == taskId })
-                    prefs[WidgetSnapshotStore.taskListKey] = WidgetSnapshotStore.encodeTaskList(next)
-                    changed = true
+            withContext(NonCancellable) {
+                var changed = false
+                WidgetStateWriter.edit(context, id) { prefs ->
+                    val current = WidgetSnapshotStore.taskListFrom(prefs) ?: return@edit
+                    if (current.tasks.any { it.id == taskId }) {
+                        val next = current.copy(tasks = current.tasks.filterNot { it.id == taskId })
+                        prefs[WidgetSnapshotStore.taskListKey] = WidgetSnapshotStore.encodeTaskList(next)
+                        changed = true
+                    }
                 }
-            }
-            if (changed) {
-                removedAny = true
-                widget.update(context, id)
+                if (changed) {
+                    removedAny = true
+                    widget.update(context, id)
+                }
             }
         }
         return removedAny
@@ -172,17 +179,19 @@ object WidgetSnapshotPublisher {
         val widget = DailiesCountGlanceWidget()
         val manager = GlanceAppWidgetManager(context)
         manager.getGlanceIds(widget.javaClass).forEach { id ->
-            var changed = false
-            WidgetStateWriter.edit(context, id) { prefs ->
-                val current = WidgetSnapshotStore.dailyCountFrom(prefs) ?: return@edit
-                val nextCompleted = (current.completed + 1).coerceAtMost(current.totalDue)
-                if (nextCompleted != current.completed) {
-                    prefs[WidgetSnapshotStore.dailyCountKey] =
-                        WidgetSnapshotStore.encodeDailyCount(current.copy(completed = nextCompleted))
-                    changed = true
+            withContext(NonCancellable) {
+                var changed = false
+                WidgetStateWriter.edit(context, id) { prefs ->
+                    val current = WidgetSnapshotStore.dailyCountFrom(prefs) ?: return@edit
+                    val nextCompleted = (current.completed + 1).coerceAtMost(current.totalDue)
+                    if (nextCompleted != current.completed) {
+                        prefs[WidgetSnapshotStore.dailyCountKey] =
+                            WidgetSnapshotStore.encodeDailyCount(current.copy(completed = nextCompleted))
+                        changed = true
+                    }
                 }
+                if (changed) widget.update(context, id)
             }
-            if (changed) widget.update(context, id)
         }
     }
 }

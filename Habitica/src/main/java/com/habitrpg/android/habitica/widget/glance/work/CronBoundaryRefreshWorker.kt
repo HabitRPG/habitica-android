@@ -8,6 +8,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.habitrpg.android.habitica.widget.glance.data.WidgetAuth
@@ -17,6 +18,7 @@ import com.habitrpg.android.habitica.widget.glance.widgets.DailyTaskListGlanceWi
 import com.habitrpg.common.habitica.helpers.ExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -93,6 +95,11 @@ class CronBoundaryRefreshWorker(
             return cal.timeInMillis
         }
 
+        internal fun lastDayStartMillis(
+            dayStart: Int,
+            now: Long,
+        ): Long = lastBoundaryMillis(dayStart, now) - TimeUnit.MINUTES.toMillis(BUFFER_MINUTES.toLong())
+
         private suspend fun hasDailyWidgets(context: Context): Boolean {
             val manager = GlanceAppWidgetManager(context)
             return manager.getGlanceIds(DailyTaskListGlanceWidget::class.java).isNotEmpty() ||
@@ -108,8 +115,24 @@ class CronBoundaryRefreshWorker(
                 withContext(Dispatchers.Main) {
                     widgetEntryPoint(context).userRepository().getUser().firstOrNull()
                 }
-            schedule(context, user?.preferences?.dayStart ?: 0)
+            val dayStart = user?.preferences?.dayStart ?: 0
+            val now = Date().time
+            if (hasRefreshDueBy(context, nextBoundaryMillis(dayStart, now))) return
+            schedule(context, dayStart, now)
         }
+
+        private suspend fun hasRefreshDueBy(
+            context: Context,
+            boundary: Long,
+        ): Boolean =
+            WorkManager
+                .getInstance(context)
+                .getWorkInfosForUniqueWorkFlow(WORK_NAME)
+                .first()
+                .any {
+                    it.state == WorkInfo.State.RUNNING ||
+                        (!it.state.isFinished && it.nextScheduleTimeMillis <= boundary + TimeUnit.MINUTES.toMillis(1))
+                }
 
         fun scheduleFromCacheAsync(context: Context) {
             val appContext = context.applicationContext
@@ -121,8 +144,8 @@ class CronBoundaryRefreshWorker(
         fun schedule(
             context: Context,
             dayStart: Int,
+            now: Long = Date().time,
         ) {
-            val now = Date().time
             val delay = (nextBoundaryMillis(dayStart, now) - now).coerceAtLeast(0)
             val constraints =
                 Constraints
