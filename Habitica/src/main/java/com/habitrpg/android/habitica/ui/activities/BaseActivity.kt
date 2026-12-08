@@ -1,5 +1,6 @@
 package com.habitrpg.android.habitica.ui.activities
 
+import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Intent
 import android.content.SharedPreferences
@@ -21,7 +22,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.ViewGroupCompat
 import androidx.core.view.WindowInsetsCompat
@@ -47,11 +48,12 @@ import com.habitrpg.common.habitica.helpers.ExceptionHandler
 import com.habitrpg.common.habitica.helpers.launchCatching
 import kotlinx.coroutines.launch
 import java.io.File
-import java.io.FileNotFoundException
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.OutputStream
 import java.util.Date
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.days
 
 abstract class BaseActivity : AppCompatActivity() {
     @Inject
@@ -331,19 +333,24 @@ abstract class BaseActivity : AppCompatActivity() {
                             ?: return
                     fos = resolver.openOutputStream(uri, "wt") ?: return
                 } else {
-                    val imagesDir =
-                        Environment
-                            .getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-                            .toString()
-                    val file = File(imagesDir, "${Date()}.png")
-                    uri = file.absoluteFile.toUri()
+                    val imagesDir = File(filesDir, "shared_images").apply { mkdirs() }
+                    val cutoff = System.currentTimeMillis() - 1.days.inWholeMilliseconds
+                    imagesDir.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.delete() }
+                    val file = File(imagesDir, "${System.currentTimeMillis()}.png")
+                    uri = FileProvider.getUriForFile(this, getString(R.string.content_provider), file)
                     fos = FileOutputStream(file)
                 }
                 fos.use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
                 sharingIntent.putExtra(Intent.EXTRA_STREAM, uri)
+                sharingIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(Intent.createChooser(sharingIntent, getString(R.string.share_using)))
-        } catch (_: FileNotFoundException) {
+        } catch (e: IOException) {
+            ExceptionHandler.reportError(e)
+        } catch (e: IllegalArgumentException) {
+            ExceptionHandler.reportError(e)
+        } catch (e: ActivityNotFoundException) {
+            ExceptionHandler.reportError(e)
         }
     }
 
