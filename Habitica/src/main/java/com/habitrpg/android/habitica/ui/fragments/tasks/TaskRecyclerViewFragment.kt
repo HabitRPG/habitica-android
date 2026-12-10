@@ -292,6 +292,12 @@ open class TaskRecyclerViewFragment :
                     return true
                 }
 
+                override fun canDropOver(
+                    recyclerView: RecyclerView,
+                    current: RecyclerView.ViewHolder,
+                    target: RecyclerView.ViewHolder,
+                ): Boolean = current.itemViewType == target.itemViewType
+
                 override fun onSwiped(
                     viewHolder: RecyclerView.ViewHolder,
                     direction: Int,
@@ -343,7 +349,8 @@ open class TaskRecyclerViewFragment :
                 ) {
                     if (validTaskId != null) {
                         var newPosition = viewHolder.bindingAdapterPosition
-                        if (viewModel.filterCount(taskType) > 0) {
+                        val isRewardList = taskType == TaskType.REWARD
+                        if (!isRewardList && viewModel.filterCount(taskType) > 0) {
                             newPosition =
                                 if ((newPosition + 1) >= (recyclerAdapter?.data?.size ?: 0)) {
                                     recyclerAdapter?.data?.get(newPosition - 1)?.position ?: newPosition
@@ -355,7 +362,7 @@ open class TaskRecyclerViewFragment :
                                 }
                         }
                         // Factor in if adventure guide is shown.
-                        if (recyclerAdapter?.showAdventureGuide == true) {
+                        if (!isRewardList && recyclerAdapter?.showAdventureGuide == true) {
                             newPosition -= 1
                         }
                         lifecycleScope.launchCatching {
