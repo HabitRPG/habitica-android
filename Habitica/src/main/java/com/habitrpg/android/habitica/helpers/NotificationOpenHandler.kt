@@ -132,8 +132,8 @@ class NotificationOpenHandler {
             groupID: String?,
         ) {
             when (type) {
-                "party" -> openPartyScreen()
                 "guild" -> openGuildDetailScreen(groupID)
+                else -> openPartyScreen(isChatNotification = true)
             }
         }
     }
