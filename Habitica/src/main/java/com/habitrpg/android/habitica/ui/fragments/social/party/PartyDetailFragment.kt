@@ -384,10 +384,10 @@ class PartyDetailFragment : BaseFragment<FragmentPartyDetailBinding>() {
                     } else {
                         val view = binding?.membersWrapper?.inflate(R.layout.party_member, false)
                         binding?.membersWrapper?.addView(view)
-                        view?.tag = member.id
                         view
                     }
                 ) ?: return@forEachIndexed
+            memberView.tag = member.id
             val viewHolder = GroupMemberViewHolder(memberView)
             viewHolder.bind(member, leaderID ?: "", viewModel.user.value?.id)
             viewHolder.onClickEvent = {

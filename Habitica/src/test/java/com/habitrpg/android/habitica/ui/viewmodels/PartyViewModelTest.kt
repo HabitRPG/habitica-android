@@ -10,6 +10,9 @@ import com.habitrpg.android.habitica.models.inventory.QuestMember
 import com.habitrpg.android.habitica.models.members.Member
 import com.habitrpg.android.habitica.models.social.Group
 import com.habitrpg.android.habitica.models.social.UserParty
+import com.habitrpg.android.habitica.models.user.ContributorInfo
+import com.habitrpg.android.habitica.models.user.Profile
+import com.habitrpg.android.habitica.models.user.Stats
 import com.habitrpg.android.habitica.models.user.User
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.shouldBe
@@ -147,5 +150,75 @@ class PartyViewModelTest :
                 every { socialRepository.getPartyMembers("party-1") } returns flowOf(members)
                 makeViewModel(party(Quest())).getMembersData().getOrAwaitValue() shouldBe members
             }
+
+            "sort the members by the party order of the user" {
+                userData.value =
+                    User().apply {
+                        id = "user-1"
+                        party =
+                            UserParty().apply {
+                                partyOrder = "stats.lvl"
+                                orderAscending = "desc"
+                            }
+                    }
+                val members = listOf(member("a", lvl = 5), member("b", lvl = 30), member("user-1", lvl = 1), member("c", lvl = 12))
+                every { socialRepository.getPartyMembers("party-1") } returns flowOf(members)
+                makeViewModel(party(Quest())).getMembersData().getOrAwaitValue().map { it.id } shouldBe listOf("user-1", "b", "c", "a")
+            }
+        }
+
+        "sortMembers" should {
+            val members =
+                listOf(
+                    member("c", lvl = 10, name = "bob"),
+                    member("a", lvl = 20, name = "Carl"),
+                    member("b", lvl = 10, name = "alice"),
+                )
+
+            "keep the server order by id without a known order" {
+                PartyViewModel.sortMembers(members, null, null).map { it.id } shouldBe listOf("a", "b", "c")
+                PartyViewModel.sortMembers(members, "level", "ascending").map { it.id } shouldBe listOf("a", "b", "c")
+            }
+
+            "sort ascending and break ties by id" {
+                PartyViewModel.sortMembers(members, "stats.lvl", "asc").map { it.id } shouldBe listOf("b", "c", "a")
+            }
+
+            "sort descending and break ties by id" {
+                PartyViewModel.sortMembers(members, "stats.lvl", "desc").map { it.id } shouldBe listOf("a", "b", "c")
+            }
+
+            "sort names ignoring case" {
+                PartyViewModel.sortMembers(members, "profile.name", "asc").map { it.id } shouldBe listOf("b", "c", "a")
+            }
+
+            "put members without a value last when ascending and first when descending" {
+                val withMissing = listOf(member("a", lvl = 3), member("b", lvl = null), member("c", lvl = 1))
+                PartyViewModel.sortMembers(withMissing, "stats.lvl", "asc").map { it.id } shouldBe listOf("c", "a", "b")
+                PartyViewModel.sortMembers(withMissing, "stats.lvl", "desc").map { it.id } shouldBe listOf("b", "a", "c")
+            }
+
+            "put the user first and sort the others" {
+                PartyViewModel.sortMembers(members, null, null, "c").map { it.id } shouldBe listOf("c", "a", "b")
+                PartyViewModel.sortMembers(members, "stats.lvl", "desc", "b").map { it.id } shouldBe listOf("b", "a", "c")
+                PartyViewModel.sortMembers(members, "profile.name", "asc", "a").map { it.id } shouldBe listOf("a", "b", "c")
+            }
+
+            "treat members without a contributor tier as missing" {
+                val tiers = listOf(member("a", tier = 0), member("b", tier = 3), member("c", tier = 1))
+                PartyViewModel.sortMembers(tiers, "contributor.level", "asc").map { it.id } shouldBe listOf("c", "b", "a")
+            }
         }
     })
+
+private fun member(
+    id: String,
+    lvl: Int? = null,
+    name: String? = null,
+    tier: Int = 0,
+) = Member().apply {
+    this.id = id
+    stats = Stats().apply { this.lvl = lvl }
+    profile = Profile().apply { this.name = name }
+    contributor = ContributorInfo().apply { level = tier }
+}
