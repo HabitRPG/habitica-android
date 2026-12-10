@@ -1,5 +1,6 @@
 package com.habitrpg.android.habitica.ui.activities
 
+import android.animation.Animator
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.Gravity
@@ -56,6 +57,7 @@ class ArmoireActivity : BaseActivity() {
     override fun getLayoutResId(): Int = R.layout.activity_armoire
 
     private var hasUsedExtraArmoire = false
+    private var iconHideAnimator: Animator? = null
     private var lastType: String? = null
     private var lastKey: String? = null
     private var lastText: String? = null
@@ -206,7 +208,7 @@ class ArmoireActivity : BaseActivity() {
         hasUsedExtraArmoire = true
         binding.iconWrapper.post {
             binding.iconView.bitmap = null
-            Animations.circularHide(binding.iconWrapper)
+            iconHideAnimator = Animations.circularHide(binding.iconWrapper)
         }
         binding.progressView.animate().apply {
             alpha(1f)
@@ -270,6 +272,7 @@ class ArmoireActivity : BaseActivity() {
             binding.goldView.value = (gold + 100).toDouble()
             binding.goldView.value = (gold).toDouble()
         }
+        binding.goldView.animate().alpha(1f).start()
 
         binding.progressView.animate().apply {
             alpha(0f)
@@ -293,6 +296,11 @@ class ArmoireActivity : BaseActivity() {
         binding.subtitleView.alpha = 0f
 
         binding.root.post {
+            iconHideAnimator?.let {
+                it.removeAllListeners()
+                it.cancel()
+            }
+            iconHideAnimator = null
             if (binding.iconWrapper.isAttachedToWindow) {
                 Animations.circularReveal(binding.iconWrapper, 300)
             } else {

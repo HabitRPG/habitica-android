@@ -1,5 +1,6 @@
 package com.habitrpg.common.habitica.helpers
 
+import android.animation.Animator
 import android.view.View
 import android.view.ViewAnimationUtils
 import android.view.animation.AccelerateDecelerateInterpolator
@@ -89,7 +90,8 @@ object Animations {
     fun circularHide(
         view: View,
         duration: Long = 300,
-    ) {
+    ): Animator? {
+        if (!view.isAttachedToWindow) return null
         val cx = view.width / 2
         val cy = view.height / 2
         val initialRadius = hypot(cx.toDouble(), cy.toDouble()).toFloat()
@@ -100,6 +102,7 @@ object Animations {
             view.visibility = View.INVISIBLE
         }
         anim.start()
+        return anim
     }
 
     fun fadeInAnimation(duration: Long = 300): Animation {

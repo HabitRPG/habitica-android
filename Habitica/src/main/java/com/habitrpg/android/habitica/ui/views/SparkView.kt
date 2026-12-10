@@ -60,6 +60,7 @@ class SparkView
         }
 
         fun startAnimating() {
+            animator?.cancel()
             animator =
                 ObjectAnimator.ofFloat(thickness.toFloat(), maxSpacing.toFloat()).apply {
                     addUpdateListener {
@@ -146,5 +147,10 @@ class SparkView
         fun stopAnimating() {
             animator?.end()
             animator = null
+        }
+
+        override fun onDetachedFromWindow() {
+            stopAnimating()
+            super.onDetachedFromWindow()
         }
     }
