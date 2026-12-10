@@ -231,11 +231,10 @@ class TaskFormActivity : BaseActivity() {
         binding.appbar.setBackgroundColor(upperTintColor)
         supportActionBar?.setBackgroundDrawable(upperTintColor.toDrawable())
         binding.upperTextWrapper.setBackgroundColor(upperTintColor)
-        // Edge-to-edge disables adjustResize, so shrink the scroll view above the keyboard ourselves
+
         ViewCompat.setOnApplyWindowInsetsListener(binding.nestedScrollView) { v, insets ->
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-            v.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = (ime - bars).coerceAtLeast(0) }
+            v.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = ime + 16.dpToPx(this@TaskFormActivity) }
             insets
         }
 
