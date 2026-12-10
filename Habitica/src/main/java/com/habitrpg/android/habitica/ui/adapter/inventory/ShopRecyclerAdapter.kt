@@ -241,6 +241,7 @@ class ShopRecyclerAdapter : androidx.recyclerview.widget.RecyclerView.Adapter<Vi
                 is ShopItem -> {
                     val itemHolder = holder as? ShopItemViewHolder ?: return
                     val numberOwned = ownedItems[obj.key + "-" + obj.purchaseType]?.numberOwned ?: 0
+                    if (obj.key == "gem") user?.let { obj.limitedNumberLeft = it.goldGemsLeft }
                     itemHolder.bind(obj, obj.canAfford(user, 1), numberOwned)
                     itemHolder.isPinned = pinnedItemKeys.contains(obj.key)
                     itemHolder.isCompleted = completedQuests.contains(obj.key)

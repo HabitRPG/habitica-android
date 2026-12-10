@@ -119,6 +119,9 @@ open class User :
             return purchased?.plan?.isActive == true
         }
 
+    val goldGemsLeft: Int
+        get() = if (isSubscribed) purchased?.plan?.numberOfGemsLeft ?: 0 else -1
+
     val onboardingAchievements: List<UserAchievement>
         get() {
             val onboarding = mutableMapOf<String, UserAchievement>()

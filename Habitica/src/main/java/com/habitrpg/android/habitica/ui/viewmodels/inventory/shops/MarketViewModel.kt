@@ -28,11 +28,7 @@ class MarketViewModel
             val specialCategory = ShopCategory()
             specialCategory.text = context.getString(R.string.special)
             val item = ShopItem.makeGemItem(context.resources)
-            if (user?.isSubscribed == true) {
-                item.limitedNumberLeft = user.purchased?.plan?.numberOfGemsLeft
-            } else {
-                item.limitedNumberLeft = -1
-            }
+            item.limitedNumberLeft = user?.goldGemsLeft ?: -1
             specialCategory.items.add(item)
             specialCategory.items.add(ShopItem.makeFortifyItem(context.resources))
             if (user?.flags?.rebirthEnabled == true) {
