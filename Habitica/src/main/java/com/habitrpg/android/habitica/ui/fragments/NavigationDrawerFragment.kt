@@ -33,11 +33,9 @@ import com.habitrpg.android.habitica.data.UserRepository
 import com.habitrpg.android.habitica.databinding.DrawerMainBinding
 import com.habitrpg.android.habitica.extensions.consumeWindowInsetsAbove30
 import com.habitrpg.android.habitica.extensions.getMinuteOrSeconds
-import com.habitrpg.android.habitica.extensions.getRemainingString
 import com.habitrpg.android.habitica.extensions.getShortRemainingString
 import com.habitrpg.android.habitica.helpers.AppConfigManager
 import com.habitrpg.android.habitica.helpers.ClientConfigKey
-import com.habitrpg.android.habitica.models.WorldStateEvent
 import com.habitrpg.android.habitica.models.inventory.Item
 import com.habitrpg.android.habitica.models.promotions.HabiticaPromotion
 import com.habitrpg.android.habitica.models.promotions.PromoType
@@ -58,6 +56,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Calendar
@@ -221,23 +220,15 @@ class NavigationDrawerFragment : DialogFragment() {
             contentRepository
                 .getWorldState()
                 .combine(
-                    inventoryRepository.getAvailableLimitedItems(),
+                    inventoryRepository.getAvailableLimitedItems().onStart { emit(emptyList()) },
                 ) { state, items -> Pair(state, items) }
                 .collect { (worldState, items) ->
-                    val gearEvent = worldState.events.firstOrNull { it.gear }
                     createUpdatingJob("seasonal", {
-                        gearEvent?.isCurrentlyActive == true || items.isNotEmpty()
+                        items.isNotEmpty()
                     }, {
-                        val diff = (gearEvent?.end?.time ?: 0) - Date().time
-                        if (diff < (1.toDuration(DurationUnit.HOURS).inWholeMilliseconds)) {
-                            1.toDuration(
-                                DurationUnit.SECONDS,
-                            )
-                        } else {
-                            1.toDuration(DurationUnit.MINUTES)
-                        }
+                        1.toDuration(DurationUnit.MINUTES)
                     }) {
-                        updateSeasonalMenuEntries(gearEvent, items)
+                        updateSeasonalMenuEntries(items)
                     }
 
                     val birthdayEvent = configManager.getBirthdayEvent()
@@ -257,24 +248,23 @@ class NavigationDrawerFragment : DialogFragment() {
                     // Also sets the menu icon, so it shows at launch and not only after opening the drawer
                     updatePromo()
                     val season = worldState.getCurrentSeason()
-                    if (season != null) {
-                        getItemWithIdentifier(SIDEBAR_SHOPS_SEASONAL)?.let { seasonalItem ->
-                            val seasonID =
-                                when (season) {
-                                    "winter" -> R.string.winter
-                                    "spring" -> R.string.spring
-                                    "summer" -> R.string.summer
-                                    "fall" -> R.string.fall
-                                    "nye" -> R.string.winter
-                                    "birthday" -> R.string.winter
-                                    "valentines" -> R.string.winter
-                                    "habitoween" -> R.string.fall
-                                    "thanksgiving" -> R.string.fall
-                                    else -> R.string.open
-                                }
-                            seasonalItem.pillText = requireContext().getString(seasonID)
-                            adapter.updateItem(seasonalItem)
-                        }
+                    getItemWithIdentifier(SIDEBAR_SHOPS_SEASONAL)?.let { seasonalItem ->
+                        val seasonID =
+                            when (season) {
+                                "winter" -> R.string.winter
+                                "spring" -> R.string.spring
+                                "summer" -> R.string.summer
+                                "fall" -> R.string.fall
+                                "nye" -> R.string.winter
+                                "birthday" -> R.string.winter
+                                "valentines" -> R.string.winter
+                                "habitoween" -> R.string.fall
+                                "thanksgiving" -> R.string.fall
+                                else -> R.string.open
+                            }
+                        seasonalItem.pillText = requireContext().getString(seasonID)
+                        seasonalItem.icon = getSeasonalShopIcon(season)
+                        adapter.updateItem(seasonalItem)
                     }
                 }
         }
@@ -350,10 +340,7 @@ class NavigationDrawerFragment : DialogFragment() {
             }
     }
 
-    private fun updateSeasonalMenuEntries(
-        gearEvent: WorldStateEvent?,
-        items: List<Item>,
-    ) {
+    private fun updateSeasonalMenuEntries(items: List<Item>) {
         val market = getItemWithIdentifier(SIDEBAR_SHOPS_MARKET) ?: return
         val item = items.firstOrNull()
         if (item?.event?.end?.after(Date()) == true) {
@@ -364,10 +351,6 @@ class NavigationDrawerFragment : DialogFragment() {
             market.subtitle = null
         }
         adapter.updateItem(market)
-
-        val shop = getItemWithIdentifier(SIDEBAR_SHOPS_SEASONAL) ?: return
-        shop.subtitle = gearEvent?.end?.getRemainingString(requireContext().resources)
-        adapter.updateItem(shop)
     }
 
     private fun getSeasonalShopIcon(season: String?): Int =
