@@ -30,6 +30,7 @@ class GiftOneGetOneHabiticaPromotion(
     override val endDate: Date = endDate ?: DateUtils.createDate(2021, 0, 7)
 
     override val customMenuIcon = R.drawable.menu_g1g1
+    override val pillTextColor = R.color.white
 
     override fun pillBackgroundDrawable(context: Context): Drawable =
         ContextCompat.getDrawable(context, R.drawable.g1g1_promo_pill_bg) ?: ShapeDrawable()

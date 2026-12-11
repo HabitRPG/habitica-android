@@ -337,6 +337,7 @@ class NavigationDrawerFragment : DialogFragment() {
                     function()
                     delay(delayFunc())
                 }
+                function()
             }
     }
 
@@ -663,6 +664,8 @@ class NavigationDrawerFragment : DialogFragment() {
 
     private fun updateSubscriptionSubtitle() {
         val subscriptionItem = getItemWithIdentifier(SIDEBAR_SUBSCRIPTION) ?: return
+        val promo = activePromo
+        if (promo != null && promo.promoType == PromoType.SUBSCRIPTION && promo.isActive) return
         val user = userViewModel.user.value ?: return
         val dateTerminated = user.purchased?.plan?.dateTerminated
         subscriptionItem.subtitle =
@@ -850,6 +853,9 @@ class NavigationDrawerFragment : DialogFragment() {
     fun updatePromo() {
         activePromo = configManager.activePromo()
         val promoItem = getItemWithIdentifier(SIDEBAR_PROMO) ?: return updateCustomMenuIcon()
+        updatingJobs[PROMO_JOB]?.cancel()
+        resetPromotedItem(getItemWithIdentifier(SIDEBAR_GEMS))
+        resetPromotedItem(getItemWithIdentifier(SIDEBAR_SUBSCRIPTION))
         activePromo?.let { activePromo ->
             promoItem.isVisible =
                 !sharedPreferences.getBoolean("hide${activePromo.identifier}", false)
@@ -862,17 +868,18 @@ class NavigationDrawerFragment : DialogFragment() {
                 promotedItem = getItemWithIdentifier(SIDEBAR_SUBSCRIPTION)
             }
             if (promotedItem == null) return@let
-            promotedItem.pillText = context?.getString(R.string.sale)
-            promotedItem.pillBackground =
-                context?.let { activePromo.pillBackgroundDrawable(it) }
-            createUpdatingJob(activePromo.promoType.name, {
+            createUpdatingJob(PROMO_JOB, {
                 activePromo.isActive
             }, {
                 val diff =
-                    (activePromo.endDate.time - Date().time).toDuration(DurationUnit.SECONDS)
+                    (activePromo.endDate.time - Date().time).toDuration(DurationUnit.MILLISECONDS)
                 1.toDuration(diff.getMinuteOrSeconds())
             }) {
                 if (activePromo.isActive) {
+                    promotedItem.pillText = context?.getString(R.string.sale)
+                    promotedItem.pillBackground =
+                        context?.let { activePromo.pillBackgroundDrawable(it) }
+                    promotedItem.pillTextColor = activePromo.pillTextColor
                     promotedItem.subtitle =
                         context?.getString(
                             R.string.sale_ends_in,
@@ -880,19 +887,26 @@ class NavigationDrawerFragment : DialogFragment() {
                         )
                     adapter.updateItem(promotedItem)
                 } else {
-                    promotedItem.subtitle = null
-                    promotedItem.pillText = null
-                    adapter.updateItem(promotedItem)
+                    resetPromotedItem(promotedItem)
+                    updateSubscriptionSubtitle()
                     updateCustomMenuIcon()
                 }
             }
         } ?: run {
             promoItem.isVisible = false
-            getItemWithIdentifier(SIDEBAR_GEMS)?.pillText = null
-            getItemWithIdentifier(SIDEBAR_SUBSCRIPTION)?.pillText = null
         }
+        updateSubscriptionSubtitle()
         adapter.updateItem(promoItem)
         updateCustomMenuIcon()
+    }
+
+    private fun resetPromotedItem(item: HabiticaDrawerItem?) {
+        if (item == null) return
+        item.pillText = null
+        item.pillBackground = null
+        item.pillTextColor = null
+        item.subtitle = null
+        adapter.updateItem(item)
     }
 
     // Single place that decides the menu icon: birthday wins, then a visible, active promo
@@ -911,6 +925,7 @@ class NavigationDrawerFragment : DialogFragment() {
         private const val MIN_LEVEL_FOR_STATS = 10
         private const val CORNER_RADIUS_DP = 28
         private const val AVATAR_RADIUS_DP = 10
+        private const val PROMO_JOB = "promo"
 
         const val SIDEBAR_TASKS = "tasks"
         const val SIDEBAR_SKILLS = "skills"
