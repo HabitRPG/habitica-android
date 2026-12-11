@@ -3,21 +3,23 @@ package com.habitrpg.android.habitica.ui.fragments
 import android.app.Activity
 import android.content.Intent
 import android.content.SharedPreferences
-import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
+import android.content.res.Configuration
+import android.graphics.Outline
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.graphics.Insets
 import androidx.core.os.bundleOf
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
+import androidx.core.view.updatePaddingRelative
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
@@ -49,6 +51,7 @@ import com.habitrpg.android.habitica.ui.menu.HabiticaDrawerItem
 import com.habitrpg.android.habitica.ui.viewmodels.MainUserViewModel
 import com.habitrpg.android.habitica.ui.viewmodels.NotificationsViewModel
 import com.habitrpg.android.habitica.ui.views.HabiticaSnackbar
+import com.habitrpg.common.habitica.extensions.dpToPx
 import com.habitrpg.common.habitica.extensions.getThemeColor
 import com.habitrpg.common.habitica.helpers.MainNavigationController
 import com.habitrpg.common.habitica.helpers.launchCatching
@@ -141,28 +144,66 @@ class NavigationDrawerFragment : DialogFragment() {
             false
         initializeMenuItems()
 
+        view.outlineProvider =
+            object : ViewOutlineProvider() {
+                override fun getOutline(
+                    view: View,
+                    outline: Outline,
+                ) {
+                    val radius = if (shouldUsePersistentDrawer) 0 else CORNER_RADIUS_DP.dpToPx(view.context)
+                    if (view.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                        outline.setRoundRect(0, 0, view.width + radius, view.height, radius.toFloat())
+                    } else {
+                        outline.setRoundRect(-radius, 0, view.width, view.height, radius.toFloat())
+                    }
+                }
+            }
+        view.clipToOutline = true
+
+        binding?.avatarWrapper?.let {
+            it.isCirclular = false
+            it.radius = AVATAR_RADIUS_DP.dpToPx(it.context).toFloat()
+        }
+
         binding?.menuHeaderView?.let {
+            val paddingStart = it.paddingStart
+            val paddingTop = it.paddingTop
             ViewCompat.setOnApplyWindowInsetsListener(it) { v, windowInsets ->
                 val insets =
                     windowInsets.getInsets(
                         WindowInsetsCompat.Type.systemBars()
                             or WindowInsetsCompat.Type.displayCutout(),
                     )
-                v.updatePadding(top = insets.top)
+                v.updatePaddingRelative(
+                    start = paddingStart + insets.startInset(v),
+                    top = paddingTop + insets.top,
+                )
                 consumeWindowInsetsAbove30(windowInsets)
             }
         }
 
         binding?.recyclerView?.let {
+            it.outlineProvider =
+                object : ViewOutlineProvider() {
+                    override fun getOutline(
+                        view: View,
+                        outline: Outline,
+                    ) {
+                        val radius = CORNER_RADIUS_DP.dpToPx(view.context)
+                        outline.setRoundRect(0, 0, view.width, view.height + radius, radius.toFloat())
+                    }
+                }
+            it.clipToOutline = true
+            val paddingBottom = it.paddingBottom
             ViewCompat.setOnApplyWindowInsetsListener(it) { v, insets ->
                 val bars =
                     insets.getInsets(
                         WindowInsetsCompat.Type.systemBars()
                             or WindowInsetsCompat.Type.displayCutout(),
                     )
-                v.updatePadding(
-                    bottom = bars.bottom,
-                    left = bars.left,
+                v.updatePaddingRelative(
+                    start = bars.startInset(v),
+                    bottom = paddingBottom + bars.bottom,
                 )
                 consumeWindowInsetsAbove30(insets)
             }
@@ -261,11 +302,6 @@ class NavigationDrawerFragment : DialogFragment() {
         viewLifecycleOwner.lifecycleScope.launchCatching {
             notificationsViewModel.getNotificationCount().collect {
                 setNotificationsCount(it)
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launchCatching {
-            notificationsViewModel.allNotificationsSeen().collect {
-                setNotificationsSeen(it)
             }
         }
         viewLifecycleOwner.lifecycleScope.launchCatching {
@@ -779,10 +815,17 @@ class NavigationDrawerFragment : DialogFragment() {
         }
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        view?.invalidateOutline()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         binding = null
     }
+
+    private fun Insets.startInset(view: View): Int = if (view.layoutDirection == View.LAYOUT_DIRECTION_RTL) right else left
 
     private fun getItemWithIdentifier(identifier: String): HabiticaDrawerItem? = adapter.getItemWithIdentifier(identifier)
 
@@ -807,37 +850,11 @@ class NavigationDrawerFragment : DialogFragment() {
         }
     }
 
-    private fun setNotificationsSeen(allSeen: Boolean) {
-        context?.let {
-            val color =
-                if (allSeen) {
-                    ContextCompat.getColor(it, R.color.gray_200)
-                } else {
-                    it.getThemeColor(R.attr.colorAccent)
-                }
-
-            val bg = binding?.notificationsBadge?.background as? GradientDrawable
-            bg?.color = ColorStateList.valueOf(color)
-            binding?.notificationsBadge?.setTextColor(ContextCompat.getColor(it, R.color.white))
-        }
-    }
-
     private fun setMessagesCount(inbox: Inbox?) {
         val numOfUnreadMessages = inbox?.newMessages ?: 0
         if (numOfUnreadMessages != 0) {
             binding?.messagesBadge?.visibility = View.VISIBLE
             binding?.messagesBadge?.text = numOfUnreadMessages.toString()
-            context?.let {
-                val color =
-                    if (inbox?.hasUserSeenInbox != true) {
-                        it.getThemeColor(R.attr.colorAccent)
-                    } else {
-                        ContextCompat.getColor(it, R.color.gray_200)
-                    }
-                val background = binding?.messagesBadge?.background as? GradientDrawable
-                background?.color = ColorStateList.valueOf(color)
-                binding?.messagesBadge?.setTextColor(ContextCompat.getColor(it, R.color.white))
-            }
         } else {
             binding?.messagesBadge?.visibility = View.GONE
         }
@@ -913,6 +930,8 @@ class NavigationDrawerFragment : DialogFragment() {
 
     companion object {
         private const val PERSISTENT_DRAWER_MIN_WIDTH_DP = 600
+        private const val CORNER_RADIUS_DP = 28
+        private const val AVATAR_RADIUS_DP = 10
 
         const val SIDEBAR_TASKS = "tasks"
         const val SIDEBAR_SKILLS = "skills"

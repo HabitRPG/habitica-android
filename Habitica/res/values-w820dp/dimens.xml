@@ -4,4 +4,7 @@
          would include 7" and 10" devices in landscape (~960dp and ~1280dp respectively). -->
     <dimen name="activity_horizontal_margin">64dp</dimen>
     <dimen name="drawer_width">360dp</dimen>
+    <dimen name="drawer_header_padding">24dp</dimen>
+    <dimen name="drawer_header_spacing">18dp</dimen>
+    <dimen name="drawer_header_button_spacing">6dp</dimen>
 </resources>

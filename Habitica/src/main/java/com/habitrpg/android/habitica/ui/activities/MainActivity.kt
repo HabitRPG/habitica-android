@@ -46,9 +46,11 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
+import androidx.core.graphics.ColorUtils
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
@@ -70,7 +72,6 @@ import com.habitrpg.android.habitica.data.InventoryRepository
 import com.habitrpg.android.habitica.data.TaskRepository
 import com.habitrpg.android.habitica.databinding.ActivityMainBinding
 import com.habitrpg.android.habitica.extensions.hideKeyboard
-import com.habitrpg.android.habitica.extensions.updateStatusBarAppearance
 import com.habitrpg.android.habitica.helpers.AppConfigManager
 import com.habitrpg.android.habitica.helpers.CrashReporter
 import com.habitrpg.android.habitica.helpers.NotificationOpenHandler
@@ -107,7 +108,6 @@ import com.habitrpg.android.habitica.widget.HabitButtonWidgetProvider
 import com.habitrpg.android.habitica.widget.TodoListWidgetProvider
 import com.habitrpg.common.habitica.extensions.dpToPx
 import com.habitrpg.common.habitica.extensions.getThemeColor
-import com.habitrpg.common.habitica.extensions.isUsingNightModeResources
 import com.habitrpg.common.habitica.extensions.observeOnce
 import com.habitrpg.common.habitica.extensions.setScaledPadding
 import com.habitrpg.common.habitica.helpers.ExceptionHandler
@@ -182,6 +182,7 @@ open class MainActivity :
     private var drawerFragment: NavigationDrawerFragment? = null
     private var drawerLayout: HabiticaDrawerLayout? = null
     private var isPersistentDrawerMode: Boolean? = null
+    private var statusBarAppearanceBeforeDrawer: Boolean? = null
     var drawerToggle: ActionBarDrawerToggle? = null
     var customMenuIcon: Int? = null
         set(value) {
@@ -346,17 +347,13 @@ open class MainActivity :
                         slideOffset: Float,
                     ) {
                         if (slideOffset < 0.5f && isOpeningDrawer == null) {
-                            if (!isUsingNightModeResources()) {
-                                window.updateStatusBarAppearance(false)
-                            }
+                            updateDrawerStatusBar(true)
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                                 window?.isNavigationBarContrastEnforced = true
                             }
                             isOpeningDrawer = true
                         } else if (slideOffset > 0.5f && isOpeningDrawer == null) {
-                            if (!isUsingNightModeResources()) {
-                                window.updateStatusBarAppearance(true)
-                            }
+                            updateDrawerStatusBar(false)
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                                 window?.isNavigationBarContrastEnforced =
                                     !binding.content.bottomNavigation.isVisible
@@ -367,17 +364,13 @@ open class MainActivity :
 
                     override fun onDrawerOpened(drawerView: View) {
                         hideKeyboard()
-                        if (!isUsingNightModeResources()) {
-                            window.updateStatusBarAppearance(false)
-                        }
+                        updateDrawerStatusBar(true)
                         isOpeningDrawer = null
                         drawerFragment?.updatePromo()
                     }
 
                     override fun onDrawerClosed(drawerView: View) {
-                        if (!isUsingNightModeResources()) {
-                            window.updateStatusBarAppearance(true)
-                        }
+                        updateDrawerStatusBar(false)
                         isOpeningDrawer = null
                     }
 
@@ -642,6 +635,9 @@ open class MainActivity :
 
     override fun onResume() {
         super.onResume()
+        if (drawerLayout?.isDrawerOpen(GravityCompat.START) == true) {
+            updateDrawerStatusBar(true)
+        }
 
         if (!viewModel.hostConfig.isInitialized) {
             // Will be recreated once auth is there
@@ -1150,6 +1146,20 @@ open class MainActivity :
         }
     }
 
+    private fun updateDrawerStatusBar(isDrawerOpen: Boolean) {
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        if (isDrawerOpen && isPersistentDrawerMode != true) {
+            if (statusBarAppearanceBeforeDrawer == null) {
+                statusBarAppearanceBeforeDrawer = controller.isAppearanceLightStatusBars
+            }
+            controller.isAppearanceLightStatusBars =
+                ColorUtils.calculateLuminance(getThemeColor(R.attr.menuHeaderText)) < 0.5
+        } else {
+            statusBarAppearanceBeforeDrawer?.let { controller.isAppearanceLightStatusBars = it }
+            statusBarAppearanceBeforeDrawer = null
+        }
+    }
+
     private fun updateDrawerBehavior() {
         val layout = drawerLayout ?: return
         val contentView = binding.content.root
@@ -1170,6 +1180,9 @@ open class MainActivity :
 
         if (isPersistentDrawerMode != null && shouldBePersistent == isPersistentDrawerMode) return
         isPersistentDrawerMode = shouldBePersistent
+        if (shouldBePersistent) {
+            updateDrawerStatusBar(false)
+        }
 
         val contentLayoutParams = contentView.layoutParams as? ViewGroup.MarginLayoutParams
 

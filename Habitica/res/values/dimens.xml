@@ -84,4 +84,7 @@
     <dimen name="bottom_sheet_inset">16dp</dimen>
     <!-- this is equivalent to match_parent -->
     <dimen name="drawer_width">-1px</dimen>
+    <dimen name="drawer_header_padding">16dp</dimen>
+    <dimen name="drawer_header_spacing">12dp</dimen>
+    <dimen name="drawer_header_button_spacing">0dp</dimen>
 </resources>

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="drawer_width">320dp</dimen>
+    <dimen name="drawer_header_padding">16dp</dimen>
+    <dimen name="drawer_header_spacing">12dp</dimen>
+    <dimen name="drawer_header_button_spacing">0dp</dimen>
 </resources>

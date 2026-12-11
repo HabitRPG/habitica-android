@@ -83,6 +83,26 @@
         <item name="menuPillText">@color/white</item>
     </style>
 
+    <style name="MenuHeaderBadge">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">top|start</item>
+        <item name="android:layout_marginStart">25dp</item>
+        <item name="android:layout_marginEnd">-24dp</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:minWidth">22dp</item>
+        <item name="android:minHeight">22dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">7dp</item>
+        <item name="android:paddingEnd">7dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/pill_bg_purple</item>
+        <item name="android:backgroundTint">?attr/menuHeaderBubble</item>
+        <item name="android:textColor">?attr/menuHeaderIcon</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
     <style name="MainAppTheme" parent="AppTheme"></style>
 
     <style name="MainAppTheme.Dark">
