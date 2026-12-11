@@ -401,36 +401,31 @@ class NavigationDrawerFragment : DialogFragment() {
         if (userItems != null) {
             hasSpecialItems = userItems.hasTransformationItems
         }
+        val level = user.stats?.lvl ?: 0
+        val canHaveClass =
+            user.preferences?.disableClasses != true &&
+                (level < MIN_LEVEL_FOR_STATS || user.flags?.classSelected != false)
         val item = getItemWithIdentifier(SIDEBAR_SKILLS)
         if (item != null) {
-            if (!user.hasClass && !hasSpecialItems) {
-                item.isVisible = false
-            } else {
-                if ((
-                        user.stats?.lvl
-                            ?: 0
-                    ) < HabiticaSnackbar.MIN_LEVEL_FOR_SKILLS &&
-                    (!hasSpecialItems)
-                ) {
-                    item.pillText = getString(R.string.unlock_lvl_11)
+            item.isVisible = canHaveClass || hasSpecialItems
+            item.pillText =
+                if (user.hasClass && level < HabiticaSnackbar.MIN_LEVEL_FOR_SKILLS && !hasSpecialItems) {
+                    getString(R.string.unlock_lvl_11)
                 } else {
-                    item.pillText = null
+                    null
                 }
-                item.isVisible = true
-            }
             adapter.updateItem(item)
         }
         val statsItem = getItemWithIdentifier(SIDEBAR_STATS)
         if (statsItem != null) {
-            if (user.preferences?.disableClasses != true) {
-                if ((user.stats?.lvl ?: 0) >= 10 && (user.stats?.points ?: 0) > 0) {
-                    statsItem.pillText = user.stats?.points.toString()
-                } else {
-                    statsItem.pillText = null
-                }
-                statsItem.isVisible = true
+            statsItem.isVisible = canHaveClass
+            statsItem.isEnabled = level >= MIN_LEVEL_FOR_STATS
+            statsItem.subtitle =
+                if (level < MIN_LEVEL_FOR_STATS) getString(R.string.unlock_level, MIN_LEVEL_FOR_STATS) else null
+            if (level >= MIN_LEVEL_FOR_STATS && (user.stats?.points ?: 0) > 0) {
+                statsItem.pillText = user.stats?.points.toString()
             } else {
-                statsItem.isVisible = false
+                statsItem.pillText = null
             }
             adapter.updateItem(statsItem)
         }
@@ -930,6 +925,7 @@ class NavigationDrawerFragment : DialogFragment() {
 
     companion object {
         private const val PERSISTENT_DRAWER_MIN_WIDTH_DP = 600
+        private const val MIN_LEVEL_FOR_STATS = 10
         private const val CORNER_RADIUS_DP = 28
         private const val AVATAR_RADIUS_DP = 10
 
