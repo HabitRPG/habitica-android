@@ -304,8 +304,11 @@ class NavigationDrawerFragment : DialogFragment() {
         }
         viewLifecycleOwner.lifecycleScope.launchCatching {
             notificationsViewModel.getHasPartyNotification().collect {
-                val partyMenuItem = getItemWithIdentifier(SIDEBAR_PARTY)
-                partyMenuItem?.showBubble = it
+                getItemWithIdentifier(SIDEBAR_PARTY)?.let { partyMenuItem ->
+                    partyMenuItem.showBubble = it
+                    partyMenuItem.subtitle = if (it) getString(R.string.new_message) else null
+                    adapter.updateItem(partyMenuItem)
+                }
             }
         }
 
@@ -431,7 +434,10 @@ class NavigationDrawerFragment : DialogFragment() {
         updateSubscriptionSubtitle()
         updateSubscriptionPromo()
         getItemWithIdentifier(SIDEBAR_NEWS)?.let {
-            it.showBubble = user.flags?.newStuff ?: false
+            val hasNewStuff = user.flags?.newStuff == true
+            it.showBubble = hasNewStuff
+            it.subtitle = if (hasNewStuff) getString(R.string.new_bailey_update) else null
+            adapter.updateItem(it)
         }
 
         val partyMenuItem = getItemWithIdentifier(SIDEBAR_PARTY)
