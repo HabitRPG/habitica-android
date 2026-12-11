@@ -115,16 +115,7 @@ class NavigationDrawerFragment : DialogFragment() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val context = context
-        adapter =
-            if (context != null) {
-                NavigationDrawerAdapter(
-                    context.getThemeColor(R.attr.colorPrimaryText),
-                    context.getThemeColor(R.attr.colorPrimaryOffset),
-                )
-            } else {
-                NavigationDrawerAdapter(0, 0)
-            }
+        adapter = NavigationDrawerAdapter()
         super.onCreate(savedInstanceState)
     }
 
@@ -342,6 +333,22 @@ class NavigationDrawerFragment : DialogFragment() {
         adapter.updateItem(shop)
     }
 
+    private fun getSeasonalShopIcon(season: String?): Int =
+        when (season) {
+            "spring" -> R.drawable.menu_seasonal_shop_spring
+            "summer" -> R.drawable.menu_seasonal_shop_summer
+            "fall", "habitoween", "thanksgiving" -> R.drawable.menu_seasonal_shop_fall
+            "winter", "nye", "birthday", "valentines" -> R.drawable.menu_seasonal_shop_winter
+            else -> {
+                when (Calendar.getInstance().get(Calendar.MONTH)) {
+                    Calendar.MARCH, Calendar.APRIL, Calendar.MAY -> R.drawable.menu_seasonal_shop_spring
+                    Calendar.JUNE, Calendar.JULY, Calendar.AUGUST -> R.drawable.menu_seasonal_shop_summer
+                    Calendar.SEPTEMBER, Calendar.OCTOBER, Calendar.NOVEMBER -> R.drawable.menu_seasonal_shop_fall
+                    else -> R.drawable.menu_seasonal_shop_winter
+                }
+            }
+        }
+
     private fun updateUser(user: User) {
         binding?.avatarView?.setOnClickListener {
             MainNavigationController.navigate(MainNavDirections.openProfileActivity(user.id ?: ""))
@@ -453,6 +460,7 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.tasksFragment,
                     SIDEBAR_TASKS,
                     context.getString(R.string.sidebar_tasks),
+                    R.drawable.menu_tasks,
                 ),
             )
             items.add(
@@ -460,6 +468,7 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.skillsFragment,
                     SIDEBAR_SKILLS,
                     context.getString(R.string.sidebar_skills),
+                    R.drawable.menu_skills,
                 ),
             )
             items.add(
@@ -467,6 +476,7 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.statsFragment,
                     SIDEBAR_STATS,
                     context.getString(R.string.sidebar_stats),
+                    R.drawable.menu_stats,
                 ),
             )
             items.add(
@@ -474,14 +484,14 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.achievementsFragment,
                     SIDEBAR_ACHIEVEMENTS,
                     context.getString(R.string.sidebar_achievements),
+                    R.drawable.menu_achievements,
                 ),
             )
-
             items.add(
                 HabiticaDrawerItem(
                     0,
-                    SIDEBAR_INVENTORY,
-                    context.getString(R.string.sidebar_shops),
+                    SIDEBAR_SHOPS,
+                    "",
                     isHeader = true,
                 ),
             )
@@ -490,6 +500,7 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.marketFragment,
                     SIDEBAR_SHOPS_MARKET,
                     context.getString(R.string.market),
+                    R.drawable.menu_market,
                 ),
             )
             items.add(
@@ -497,52 +508,39 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.questShopFragment,
                     SIDEBAR_SHOPS_QUEST,
                     context.getString(R.string.questShop),
+                    R.drawable.menu_quest_shop,
                 ),
             )
-            val customizationShopItem =
+            items.add(
                 HabiticaDrawerItem(
                     R.id.customizationsShopFragment,
                     SIDEBAR_SHOPS_CUSTOMIZATIONS,
-                    context.getString(R.string.customizations),
-                )
-            items.add(
-                customizationShopItem,
+                    context.getString(R.string.customization_shop),
+                    R.drawable.menu_customization_shop,
+                ),
             )
-            val seasonalShopEntry =
+            items.add(
                 HabiticaDrawerItem(
                     R.id.seasonalShopFragment,
                     SIDEBAR_SHOPS_SEASONAL,
                     context.getString(R.string.seasonalShop),
-                )
-            items.add(seasonalShopEntry)
+                    getSeasonalShopIcon(null),
+                ),
+            )
             items.add(
                 HabiticaDrawerItem(
                     R.id.timeTravelersShopFragment,
                     SIDEBAR_SHOPS_TIMETRAVEL,
                     context.getString(R.string.timeTravelers),
+                    R.drawable.menu_time_travelers_shop,
                 ),
             )
-
             items.add(
                 HabiticaDrawerItem(
                     0,
                     SIDEBAR_INVENTORY,
-                    context.getString(R.string.sidebar_section_inventory),
+                    "",
                     isHeader = true,
-                ),
-            )
-            items.add(
-                HabiticaDrawerItem(
-                    R.id.avatarOverviewFragment,
-                    SIDEBAR_AVATAR,
-                    context.getString(R.string.sidebar_avatar),
-                ),
-            )
-            items.add(
-                HabiticaDrawerItem(
-                    R.id.equipmentOverviewFragment,
-                    SIDEBAR_EQUIPMENT,
-                    context.getString(R.string.sidebar_equipment),
                 ),
             )
             items.add(
@@ -550,6 +548,23 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.itemsFragment,
                     SIDEBAR_ITEMS,
                     context.getString(R.string.sidebar_items),
+                    R.drawable.menu_items,
+                ),
+            )
+            items.add(
+                HabiticaDrawerItem(
+                    R.id.equipmentOverviewFragment,
+                    SIDEBAR_EQUIPMENT,
+                    context.getString(R.string.sidebar_equipment),
+                    R.drawable.menu_equipment,
+                ),
+            )
+            items.add(
+                HabiticaDrawerItem(
+                    R.id.avatarOverviewFragment,
+                    SIDEBAR_AVATAR,
+                    context.getString(R.string.sidebar_avatar),
+                    R.drawable.menu_avatar_customization,
                 ),
             )
             items.add(
@@ -557,29 +572,14 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.stableFragment,
                     SIDEBAR_STABLE,
                     context.getString(R.string.sidebar_stable),
-                ),
-            )
-            items.add(
-                HabiticaDrawerItem(
-                    R.id.gemPurchaseFragment,
-                    SIDEBAR_GEMS,
-                    context.getString(R.string.sidebar_gems),
-                    preventReselect = false,
-                ),
-            )
-            items.add(
-                HabiticaDrawerItem(
-                    R.id.subscriptionPurchaseFragment,
-                    SIDEBAR_SUBSCRIPTION,
-                    context.getString(R.string.sidebar_subscription),
-                    preventReselect = false,
+                    R.drawable.menu_pets_mounts,
                 ),
             )
             items.add(
                 HabiticaDrawerItem(
                     0,
                     SIDEBAR_SOCIAL,
-                    context.getString(R.string.sidebar_section_social),
+                    "",
                     isHeader = true,
                 ),
             )
@@ -588,6 +588,7 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.partyFragment,
                     SIDEBAR_PARTY,
                     context.getString(R.string.sidebar_party),
+                    R.drawable.menu_party,
                 ),
             )
             items.add(
@@ -595,14 +596,40 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.challengesOverviewFragment,
                     SIDEBAR_CHALLENGES,
                     context.getString(R.string.sidebar_challenges),
+                    R.drawable.menu_challenges,
                 ).apply { isVisible = !configManager.value(ClientConfigKey.hideChallenges) },
             )
-
+            items.add(
+                HabiticaDrawerItem(
+                    0,
+                    SIDEBAR_PURCHASES,
+                    "",
+                    isHeader = true,
+                ),
+            )
+            items.add(
+                HabiticaDrawerItem(
+                    R.id.gemPurchaseFragment,
+                    SIDEBAR_GEMS,
+                    context.getString(R.string.sidebar_gems),
+                    R.drawable.menu_gems,
+                    preventReselect = false,
+                ),
+            )
+            items.add(
+                HabiticaDrawerItem(
+                    R.id.subscriptionPurchaseFragment,
+                    SIDEBAR_SUBSCRIPTION,
+                    context.getString(R.string.sidebar_subscription),
+                    R.drawable.menu_subscription,
+                    preventReselect = false,
+                ),
+            )
             items.add(
                 HabiticaDrawerItem(
                     0,
                     SIDEBAR_ABOUT_HEADER,
-                    context.getString(R.string.sidebar_about),
+                    "",
                     isHeader = true,
                 ),
             )
@@ -611,6 +638,7 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.newsFragment,
                     SIDEBAR_NEWS,
                     context.getString(R.string.sidebar_news),
+                    R.drawable.menu_news,
                 ),
             )
             items.add(
@@ -618,6 +646,7 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.id.supportMainFragment,
                     SIDEBAR_HELP,
                     context.getString(R.string.sidebar_help),
+                    R.drawable.menu_help,
                 ),
             )
             items.add(
@@ -889,6 +918,7 @@ class NavigationDrawerFragment : DialogFragment() {
         const val SIDEBAR_SKILLS = "skills"
         const val SIDEBAR_STATS = "stats"
         const val SIDEBAR_ACHIEVEMENTS = "achievements"
+        const val SIDEBAR_SHOPS = "shops"
         const val SIDEBAR_SOCIAL = "social"
         const val SIDEBAR_PARTY = "party"
         const val SIDEBAR_CHALLENGES = "challenges"
@@ -905,6 +935,7 @@ class NavigationDrawerFragment : DialogFragment() {
         const val SIDEBAR_GEMS = "gems"
         const val SIDEBAR_SUBSCRIPTION = "subscription"
         const val SIDEBAR_SUBSCRIPTION_PROMO = "subscriptionpromo"
+        const val SIDEBAR_PURCHASES = "purchases"
         const val SIDEBAR_BIRTHDAY = "birthday"
         const val SIDEBAR_PROMO = "promo"
         const val SIDEBAR_ABOUT_HEADER = "about_header"

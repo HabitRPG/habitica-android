@@ -209,7 +209,7 @@
     <string name="change_class_equipment_warning">This will refund your stat points, switch which gear is unlocked in shops, and change your available skills.</string>
     <string name="confirm">Confirm</string>
     <string name="market">Market</string>
-    <string name="timeTravelers">Time Travellers’</string>
+    <string name="timeTravelers">Time Travellers Shop</string>
     <string name="seasonalShop">Seasonal Shop</string>
     <string name="party_invite">Unlock by inviting friends</string>
     <string name="successful_purchase">Purchased %1$s</string>
@@ -457,7 +457,7 @@
     <string name="navigation_drawer_close">Close navigation drawer</string>
     <string name="boss_art">Boss Art</string>
     <string name="world_boss_description">World Boss Description</string>
-    <string name="questShop">Quests</string>
+    <string name="questShop">Quest Shop</string>
     <string name="no_party_description">Take on quests with friends or on your own. Battle monsters, create Challenges, and help yourself stay accountable through Parties.</string>
     <string name="no_party_title">Play Habitica in a Party</string>
     <string name="insufficientSubscriberGems">You have bought all the Gems you can this month. More become available within the first three days of each month. Thanks for subscribing!</string>

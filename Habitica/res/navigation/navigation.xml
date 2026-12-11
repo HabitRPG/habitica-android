@@ -459,7 +459,7 @@
     <fragment
         android:id="@+id/customizationsShopFragment"
         android:name="com.habitrpg.android.habitica.ui.fragments.inventory.shops.CustomizationsShopFragment"
-        android:label="@string/customizations">
+        android:label="@string/customization_shop">
         <deepLink app:uri="habitica.com/inventory/customizations" />
         <deepLink app:uri="habitica.com/shops/customizations" />
     </fragment>

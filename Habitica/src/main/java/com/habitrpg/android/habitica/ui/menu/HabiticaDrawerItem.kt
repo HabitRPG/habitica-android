@@ -8,7 +8,7 @@ data class HabiticaDrawerItem(
     var transitionId: Int,
     val identifier: String,
     val text: String,
-    val icon: Drawable? = null,
+    var icon: Int? = null,
     val isHeader: Boolean = false,
     val preventReselect: Boolean = true,
 ) {
@@ -20,6 +20,7 @@ data class HabiticaDrawerItem(
     var subtitleTextColor: Int? = null
     var pillText: String? = null
     var pillBackground: Drawable? = null
+    var pillTextColor: Int? = null
     var showBubble: Boolean = false
     var isVisible: Boolean = true
     var isEnabled: Boolean = true

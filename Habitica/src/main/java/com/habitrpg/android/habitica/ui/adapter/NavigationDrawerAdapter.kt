@@ -1,10 +1,13 @@
 package com.habitrpg.android.habitica.ui.adapter
 
+import android.content.res.ColorStateList
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.models.WorldStateEvent
@@ -17,32 +20,11 @@ import com.habitrpg.android.habitica.ui.views.promo.PromoMenuViewHolder
 import com.habitrpg.android.habitica.ui.views.promo.SubscriptionBuyGemsPromoView
 import com.habitrpg.android.habitica.ui.views.promo.SubscriptionBuyGemsPromoViewHolder
 import com.habitrpg.common.habitica.extensions.dpToPx
+import com.habitrpg.common.habitica.extensions.getThemeColor
 import com.habitrpg.common.habitica.extensions.inflate
 import java.util.Date
 
-class NavigationDrawerAdapter(
-    tintColor: Int,
-    backgroundTintColor: Int,
-) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-    var tintColor: Int = tintColor
-        set(value) {
-            field = value
-            notifyDataSetChanged()
-        }
-
-    var backgroundTintColor: Int = backgroundTintColor
-        set(value) {
-            field = value
-            for (item in items) {
-                if (item.isHeader) {
-                    val visiblePosition = getVisibleItemPosition(item.identifier)
-                    if (visiblePosition >= 0) {
-                        notifyItemChanged(visiblePosition)
-                    }
-                }
-            }
-        }
-
+class NavigationDrawerAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     internal val items: MutableList<HabiticaDrawerItem> = ArrayList()
     var selectedItem: Int? = null
         set(value) {
@@ -59,8 +41,6 @@ class NavigationDrawerAdapter(
     fun getItemWithIdentifier(identifier: String): HabiticaDrawerItem? = items.find { it.identifier == identifier }
 
     private fun getItemPosition(identifier: String): Int = items.indexOfFirst { it.identifier == identifier }
-
-    private fun getVisibleItemPosition(identifier: String): Int = items.filter { it.isVisible }.indexOfFirst { it.identifier == identifier }
 
     fun updateItem(item: HabiticaDrawerItem) {
         val position = getItemPosition(item.identifier)
@@ -82,14 +62,8 @@ class NavigationDrawerAdapter(
         when {
             getItemViewType(position) == 0 -> {
                 val itemHolder = holder as? DrawerItemViewHolder
-                itemHolder?.tintColor = tintColor
                 itemHolder?.bind(drawerItem, drawerItem.transitionId == selectedItem)
                 itemHolder?.itemView?.setOnClickListener { itemSelectedEvents?.invoke(drawerItem) }
-            }
-
-            getItemViewType(position) == 1 -> {
-                (holder as? SectionHeaderViewHolder)?.backgroundTintColor = backgroundTintColor
-                (holder as? SectionHeaderViewHolder)?.bind(drawerItem)
             }
 
             getItemViewType(position) == 5 -> {
@@ -166,10 +140,10 @@ class NavigationDrawerAdapter(
     class DrawerItemViewHolder(
         itemView: View,
     ) : RecyclerView.ViewHolder(itemView) {
-        var tintColor: Int = 0
-
+        private val iconView: ImageView? = itemView.findViewById(R.id.iconView)
         private val titleTextView: TextView? = itemView.findViewById(R.id.titleTextView)
         private val pillView: TextView? = itemView.findViewById(R.id.pillView)
+        private val lockView: View? = itemView.findViewById(R.id.lockView)
         private val bubbleView: View? = itemView.findViewById(R.id.bubble_view)
         private val additionalInfoView: TextView? = itemView.findViewById(R.id.additionalInfoView)
 
@@ -177,62 +151,55 @@ class NavigationDrawerAdapter(
             drawerItem: HabiticaDrawerItem,
             isSelected: Boolean,
         ) {
+            val context = itemView.context
             titleTextView?.text = drawerItem.text
+            itemView.isSelected = isSelected
+            itemView.isEnabled = drawerItem.isEnabled
 
-            if (isSelected) {
-                itemView.setBackgroundColor(
-                    ContextCompat.getColor(
-                        itemView.context,
-                        R.color.content_background_offset,
-                    ),
-                )
-                itemView.background.alpha = 69
-                titleTextView?.setTextColor(tintColor)
+            val icon = drawerItem.icon
+            if (icon != null) {
+                iconView?.setImageResource(icon)
             } else {
-                itemView.setBackgroundColor(
-                    ContextCompat.getColor(
-                        itemView.context,
-                        R.color.content_background,
-                    ),
-                )
-                titleTextView?.setTextColor(
-                    ContextCompat.getColor(
-                        itemView.context,
-                        R.color.text_primary,
-                    ),
-                )
+                iconView?.setImageDrawable(null)
             }
+            iconView?.imageTintList =
+                ColorStateList.valueOf(
+                    context.getThemeColor(if (isSelected) R.attr.menuIconSelected else R.attr.menuIcon),
+                )
+            val alpha = if (drawerItem.isEnabled) 1f else 0.5f
+            iconView?.alpha = alpha
+            titleTextView?.alpha = alpha
+            lockView?.isVisible = !drawerItem.isEnabled
 
-            if (drawerItem.pillText != null) {
+            val pillText = drawerItem.pillText
+            if (pillText != null) {
                 pillView?.let { pillView ->
                     pillView.visibility = View.VISIBLE
-                    pillView.text = drawerItem.pillText
-
-                    val pL = pillView.paddingLeft
-                    val pT = pillView.paddingTop
-                    val pR = pillView.paddingRight
-                    val pB = pillView.paddingBottom
-
-                    pillView.background = drawerItem.pillBackground ?: ContextCompat.getDrawable(
-                        itemView.context,
-                        R.drawable.pill_bg_purple,
-                    )
-                    if (drawerItem.pillBackground != null) {
-                        pillView.setTextColor(ContextCompat.getColor(itemView.context, R.color.black))
+                    pillView.text = pillText
+                    val pillBackground = drawerItem.pillBackground
+                    val horizontalPadding: Int
+                    if (pillBackground != null) {
+                        pillView.background = pillBackground.constantState?.newDrawable()?.mutate() ?: pillBackground
+                        pillView.backgroundTintList = null
+                        pillView.setTextColor(
+                            drawerItem.pillTextColor?.let { ContextCompat.getColor(context, it) }
+                                ?: context.getThemeColor(R.attr.menuPillText),
+                        )
+                        horizontalPadding = 13.5f.dpToPx(context).toInt()
                     } else {
-                        pillView.setTextColor(ContextCompat.getColor(itemView.context, R.color.white))
+                        pillView.setBackgroundResource(R.drawable.pill_bg_purple)
+                        pillView.backgroundTintList = ColorStateList.valueOf(context.getThemeColor(R.attr.menuPillBackground))
+                        pillView.setTextColor(context.getThemeColor(R.attr.menuPillText))
+                        horizontalPadding = 12.dpToPx(context)
                     }
-                    pillView.setPadding(pL, pT, pR, pB)
+                    pillView.setPaddingRelative(horizontalPadding, 0, horizontalPadding, 0)
                 }
             } else {
                 pillView?.visibility = View.GONE
             }
             if (drawerItem.subtitle != null) {
-                additionalInfoView?.let { additionalInfoView ->
-                    additionalInfoView.text = drawerItem.subtitle
-                    additionalInfoView.visibility = View.VISIBLE
-                    additionalInfoView.setTextColor(drawerItem.subtitleTextColor ?: tintColor)
-                }
+                additionalInfoView?.text = drawerItem.subtitle
+                additionalInfoView?.visibility = View.VISIBLE
             } else {
                 additionalInfoView?.visibility = View.GONE
             }
@@ -242,12 +209,5 @@ class NavigationDrawerAdapter(
 
     class SectionHeaderViewHolder(
         itemView: View,
-    ) : RecyclerView.ViewHolder(itemView) {
-        var backgroundTintColor: Int = 0
-
-        fun bind(drawerItem: HabiticaDrawerItem) {
-            (itemView as? TextView)?.text = drawerItem.text
-            itemView.setBackgroundColor(backgroundTintColor)
-        }
-    }
+    ) : RecyclerView.ViewHolder(itemView)
 }

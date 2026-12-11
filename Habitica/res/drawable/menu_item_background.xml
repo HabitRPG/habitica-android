@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="12dp"
+    android:insetTop="2dp"
+    android:insetRight="12dp"
+    android:insetBottom="2dp">
+    <ripple android:color="?attr/colorControlHighlight">
+        <item android:id="@android:id/mask">
+            <shape>
+                <corners android:radius="28dp" />
+                <solid android:color="@color/white" />
+            </shape>
+        </item>
+        <item>
+            <selector>
+                <item android:state_selected="true">
+                    <shape>
+                        <corners android:radius="28dp" />
+                        <solid android:color="?attr/menuSelectedBackground" />
+                    </shape>
+                </item>
+            </selector>
+        </item>
+    </ripple>
+</inset>

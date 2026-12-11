@@ -1,48 +1,114 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:orientation="horizontal"
     android:layout_width="match_parent"
-    android:layout_height="48dp"
-    android:paddingStart="@dimen/drawer_padding"
+    android:layout_height="wrap_content"
+    android:minHeight="60dp"
+    android:background="@drawable/menu_item_background"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="29dp"
+    android:paddingTop="@dimen/spacing_medium"
     android:paddingEnd="@dimen/drawer_padding"
-    android:gravity="center_vertical">
+    android:paddingBottom="@dimen/spacing_medium">
+
+    <FrameLayout
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:clipChildren="false">
+
+        <ImageView
+            android:id="@+id/iconView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            app:tint="?attr/menuIcon"
+            tools:src="@drawable/menu_tasks" />
+
+        <View
+            android:id="@+id/bubble_view"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/white_circle_background"
+            android:backgroundTint="@color/red_100"
+            android:visibility="gone"
+            tools:visibility="visible" />
+    </FrameLayout>
+
     <LinearLayout
+        android:id="@+id/textWrapper"
         android:layout_width="0dp"
-        android:layout_weight="1"
         android:layout_height="wrap_content"
+        android:layout_marginStart="21dp"
+        android:layout_weight="1"
         android:orientation="vertical">
+
         <TextView
             android:id="@+id/titleTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            style="@style/Body1"
-            android:textColor="@color/text_primary"
-            tools:text="Tasks"/>
+            android:ellipsize="end"
+            android:fontFamily="@string/font_family_medium"
+            android:maxLines="1"
+            android:textColor="?attr/menuText"
+            android:textSize="18sp"
+            tools:text="Tasks" />
+
         <TextView
             android:id="@+id/additionalInfoView"
-            android:textSize="11sp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:visibility="visible"
-            tools:text="Test"
-            android:visibility="gone"/>
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/menu_subtitle"
+            android:textSize="14sp"
+            android:visibility="gone"
+            tools:text="Unlock by reaching level 10"
+            tools:visibility="visible" />
     </LinearLayout>
+
     <TextView
         android:id="@+id/pillView"
-        style="@style/Pill.Selected"
-        android:background="@drawable/pill_bg_purple_200"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:visibility="visible"
-        tools:text="Test"
-        android:visibility="gone"/>
-    <View
-        android:id="@+id/bubble_view"
-        style="@style/Pill.Selected"
-        android:background="@drawable/pill_bg_purple_200"
-        android:layout_width="12dp"
-        android:layout_height="12dp"
-        tools:visibility="visible"
-        android:visibility="gone"/>
+        android:minHeight="28dp"
+        android:layout_marginStart="@dimen/spacing_medium"
+        android:background="@drawable/pill_bg_purple"
+        android:backgroundTint="?attr/menuPillBackground"
+        android:fontFamily="@string/font_family_medium"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:textColor="?attr/menuPillText"
+        android:textSize="14sp"
+        android:visibility="gone"
+        tools:text="Fall"
+        tools:visibility="visible" />
+
+    <FrameLayout
+        android:id="@+id/lockView"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="@dimen/spacing_medium"
+        android:background="@drawable/white_circle_background"
+        android:backgroundTint="?attr/menuLockBackground"
+        android:contentDescription="@string/locked"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <ImageView
+            android:layout_width="10dp"
+            android:layout_height="12dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/icon_lock"
+            app:tint="?attr/menuLockIcon" />
+    </FrameLayout>
 </LinearLayout>
