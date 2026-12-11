@@ -17,7 +17,6 @@ data class HabiticaDrawerItem(
     var bundle: Bundle? = null
     var itemViewType: Int? = null
     var subtitle: String? = null
-    var subtitleTextColor: Int? = null
     var pillText: String? = null
     var pillBackground: Drawable? = null
     var pillTextColor: Int? = null

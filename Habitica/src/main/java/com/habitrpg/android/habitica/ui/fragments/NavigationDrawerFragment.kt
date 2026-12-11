@@ -11,7 +11,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.graphics.Insets
 import androidx.core.os.bundleOf
@@ -52,7 +51,6 @@ import com.habitrpg.android.habitica.ui.viewmodels.MainUserViewModel
 import com.habitrpg.android.habitica.ui.viewmodels.NotificationsViewModel
 import com.habitrpg.android.habitica.ui.views.HabiticaSnackbar
 import com.habitrpg.common.habitica.extensions.dpToPx
-import com.habitrpg.common.habitica.extensions.getThemeColor
 import com.habitrpg.common.habitica.helpers.MainNavigationController
 import com.habitrpg.common.habitica.helpers.launchCatching
 import dagger.hilt.android.AndroidEntryPoint
@@ -61,9 +59,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
@@ -430,35 +428,7 @@ class NavigationDrawerFragment : DialogFragment() {
             adapter.updateItem(statsItem)
         }
 
-        val subscriptionItem = getItemWithIdentifier(SIDEBAR_SUBSCRIPTION)
-        if (user.isSubscribed && user.purchased?.plan?.dateTerminated != null) {
-            val terminatedCalendar = Calendar.getInstance()
-            terminatedCalendar.time = user.purchased?.plan?.dateTerminated ?: Date()
-            val msDiff = terminatedCalendar.timeInMillis - Calendar.getInstance().timeInMillis
-            val daysDiff = TimeUnit.MILLISECONDS.toDays(msDiff)
-            if (daysDiff <= 30) {
-                context?.let {
-                    subscriptionItem?.subtitle =
-                        user.purchased
-                            ?.plan
-                            ?.dateTerminated
-                            ?.getRemainingString(it.resources)
-                    subscriptionItem?.subtitleTextColor =
-                        when {
-                            daysDiff <= 2 -> ContextCompat.getColor(it, R.color.red_100)
-                            daysDiff <= 7 -> ContextCompat.getColor(it, R.color.brand_400)
-                            else -> it.getThemeColor(R.attr.textColorSecondary)
-                        }
-                }
-            }
-        } else if (user.isSubscribed) {
-            subscriptionItem?.subtitle = null
-        } else {
-            subscriptionItem?.subtitle = context?.getString(R.string.more_out_of_habitica)
-        }
-
-        subscriptionItem?.let { adapter.updateItem(it) }
-
+        updateSubscriptionSubtitle()
         updateSubscriptionPromo()
         getItemWithIdentifier(SIDEBAR_NEWS)?.let {
             it.showBubble = user.flags?.newStuff ?: false
@@ -700,6 +670,30 @@ class NavigationDrawerFragment : DialogFragment() {
         items.add(subscriptionPromoItem)
         adapter.updateItems(items)
         updateSubscriptionPromo()
+    }
+
+    private fun updateSubscriptionSubtitle() {
+        val subscriptionItem = getItemWithIdentifier(SIDEBAR_SUBSCRIPTION) ?: return
+        val user = userViewModel.user.value ?: return
+        val dateTerminated = user.purchased?.plan?.dateTerminated
+        subscriptionItem.subtitle =
+            when {
+                user.isSubscribed && dateTerminated != null -> {
+                    context?.getString(
+                        R.string.benefits_end,
+                        DateFormat.getDateInstance(DateFormat.LONG).format(dateTerminated),
+                    )
+                }
+
+                user.isSubscribed -> {
+                    null
+                }
+
+                else -> {
+                    context?.getString(R.string.more_out_of_habitica)
+                }
+            }
+        adapter.updateItem(subscriptionItem)
     }
 
     private fun updateSubscriptionPromo() {
