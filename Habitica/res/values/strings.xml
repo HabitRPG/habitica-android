@@ -37,7 +37,7 @@
     <string name="preference_push_your_quest_has_begun">Your Quest has Begun</string>
     <string name="preference_push_invited_to_quest">Invited to Quest</string>
 
-    <string name="about_habitica_open_source">Habitica is available as open source software on Github</string>
+    <string name="about_habitica_open_source">Habitica is available as open source software on GitHub</string>
     <string name="about_rate_our_app">Rate our App</string>
     <string name="about_bugreport">Report a Bug</string>
     <string name="about_source_code">Source Code</string>
@@ -127,7 +127,7 @@
     <string name="quest_cancel">Cancel</string>
     <string name="version_info">Version %1$s (%2$d)</string>
 
-    <string name="sidebar_help">Support</string>
+    <string name="sidebar_help">Help &amp; About</string>
     <string name="complete_tutorial">Got it!</string>
     <string name="dismiss_tutorial">Remind me again</string>
     <string name="intro_1_subtitle">Welcome to</string>
@@ -1109,6 +1109,8 @@
     <string name="account_info">Account Info</string>
     <string name="login_methods">Login Methods</string>
     <string name="apple" translatable="false">Apple</string>
+    <string name="bluesky" translatable="false">Bluesky</string>
+    <string name="instagram" translatable="false">Instagram</string>
     <string name="not_connected">Not connected</string>
     <string name="add_password">Add password</string>
     <string name="not_set" tools:override="true">Not Set</string>

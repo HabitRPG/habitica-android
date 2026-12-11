@@ -13,7 +13,6 @@ import com.habitrpg.android.habitica.helpers.AppConfigManager
 import com.habitrpg.android.habitica.testing.launchFragmentInHiltContainer
 import com.habitrpg.android.habitica.testing.withHiltActivity
 import com.habitrpg.android.habitica.ui.adapter.NavigationDrawerAdapter
-import com.habitrpg.android.habitica.ui.fragments.AboutFragment
 import com.habitrpg.android.habitica.ui.fragments.NavigationDrawerFragment
 import com.habitrpg.android.habitica.ui.fragments.support.BugFixFragment
 import com.habitrpg.android.habitica.ui.fragments.support.SupportMainFragment
@@ -58,8 +57,8 @@ class RemoteConfigUiTest {
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
     @Test
-    fun aboutShowsAnUpdateOnlyForNewerVersions() {
-        launchFragmentInHiltContainer<AboutFragment> {
+    fun supportShowsAnUpdateOnlyForNewerVersions() {
+        launchFragmentInHiltContainer<SupportMainFragment> {
             idle()
             val wrapper = requireView().findViewById<View>(R.id.update_available_wrapper)
             wrapper.visibility shouldBe View.GONE

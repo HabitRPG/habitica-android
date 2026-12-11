@@ -3,20 +3,22 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?attr/colorContentBackground"
+    android:fillViewport="true"
     app:skipDirectchild="true"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 <LinearLayout
         android:id="@+id/scroll_content"
     android:orientation="vertical"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:background="?attr/colorContentBackground"
-        android:paddingTop="@dimen/spacing_large"
-        android:paddingBottom="@dimen/spacing_large">
+        android:paddingTop="@dimen/spacing_large">
         <LinearLayout
             android:id="@+id/using_habitica_wrapper"
             android:layout_width="match_parent"
@@ -30,12 +32,11 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/habitica_questions"
+                android:text="@string/common_questions"
                 android:layout_marginStart="@dimen/spacing_large"
                 android:layout_marginEnd="@dimen/spacing_large"
-                style="@style/Subheader2"
-                android:letterSpacing="0.015"
-                android:textColor="@color/text_primary"
+                style="@style/SubHeader1"
+                android:textColor="@color/text_title"
                 />
             <TextView
                 android:layout_width="wrap_content"
@@ -53,12 +54,12 @@
 
             <TextView
                 android:layout_width="match_parent"
-                android:layout_height="38dp"
+                android:layout_height="40dp"
                 android:text="@string/read_more"
                 android:gravity="center"
-                android:layout_marginStart="@dimen/spacing_medium"
-                android:layout_marginEnd="@dimen/spacing_medium"
-                android:layout_marginBottom="@dimen/spacing_medium"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginBottom="12dp"
                 android:background="@drawable/support_info_lower_bg"
                 android:textColor="@color/white"
                 android:elevation="4dp"
@@ -74,7 +75,7 @@
             android:layout_marginEnd="@dimen/spacing_large"
             android:gravity="center_horizontal"
             android:paddingTop="@dimen/spacing_large"
-            android:layout_marginTop="@dimen/spacing_medium"
+            android:layout_marginTop="12dp"
             android:background="@drawable/layout_rounded_bg_window"
             android:orientation="vertical">
             <TextView
@@ -83,9 +84,8 @@
                 android:text="@string/bugs_fixes"
                 android:layout_marginStart="@dimen/spacing_large"
                 android:layout_marginEnd="@dimen/spacing_large"
-                style="@style/Subheader2"
-                android:letterSpacing="0.015"
-                android:textColor="@color/text_primary"
+                style="@style/SubHeader1"
+                android:textColor="@color/text_title"
                 />
             <TextView
                 android:layout_width="wrap_content"
@@ -103,12 +103,12 @@
 
             <TextView
                 android:layout_width="match_parent"
-                android:layout_height="38dp"
+                android:layout_height="40dp"
                 android:text="@string/get_help"
                 android:gravity="center"
-                android:layout_marginStart="@dimen/spacing_medium"
-                android:layout_marginEnd="@dimen/spacing_medium"
-                android:layout_marginBottom="@dimen/spacing_medium"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginBottom="12dp"
                 android:background="@drawable/support_info_lower_bg"
                 android:textColor="@color/white"
                 android:elevation="4dp"
@@ -120,7 +120,7 @@
             android:id="@+id/suggestions_feedback_wrapper"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_medium"
+            android:layout_marginTop="12dp"
             android:layout_marginStart="@dimen/spacing_large"
             android:layout_marginEnd="@dimen/spacing_large"
             android:background="@drawable/layout_rounded_bg_window"
@@ -133,9 +133,8 @@
                 android:text="@string/suggestions_feedback"
                 android:layout_marginStart="@dimen/spacing_large"
                 android:layout_marginEnd="@dimen/spacing_large"
-                style="@style/Subheader2"
-                android:letterSpacing="0.015"
-                android:textColor="@color/text_primary"
+                style="@style/SubHeader1"
+                android:textColor="@color/text_title"
                 />
             <TextView
                 android:layout_width="wrap_content"
@@ -153,12 +152,12 @@
 
             <TextView
                 android:layout_width="match_parent"
-                android:layout_height="38dp"
+                android:layout_height="40dp"
                 android:text="@string/submit_feedback"
                 android:gravity="center"
-                android:layout_marginStart="@dimen/spacing_medium"
-                android:layout_marginEnd="@dimen/spacing_medium"
-                android:layout_marginBottom="@dimen/spacing_medium"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginBottom="12dp"
                 android:background="@drawable/support_info_lower_bg"
                 android:elevation="4dp"
                 android:textColor="@color/white"
@@ -167,18 +166,285 @@
         </LinearLayout>
     </LinearLayout>
     <FrameLayout
-            android:id="@+id/reset_tutorial_button_wrapper"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorWindowBackground">
-    <Button
-        android:id="@+id/reset_tutorial_button"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        style="@style/HabiticaButton.Offset"
-        android:textColor="@color/text_primary"
-        android:text="@string/reset_walkthrough"
-        android:layout_margin="@dimen/spacing_large"/>
+        android:layout_marginTop="14dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/reset_tutorial_button"
+                android:layout_width="match_parent"
+                android:layout_height="43dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:text="@string/reset_walkthrough"
+                android:textColor="@color/brand_button"
+                style="@style/SubHeader1"
+                />
+            <TextView
+                android:id="@+id/website_button"
+                android:layout_width="match_parent"
+                android:layout_height="43dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:text="@string/visit_habitica_website"
+                android:textColor="@color/brand_button"
+                style="@style/SubHeader1"
+                />
+            <TextView
+                android:id="@+id/googlePlayStoreButton"
+                android:layout_width="match_parent"
+                android:layout_height="43dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:text="@string/about_rate_our_app"
+                android:textColor="@color/brand_button"
+                style="@style/SubHeader1"
+                />
+            <TextView
+                android:id="@+id/guidelines_button"
+                android:layout_width="match_parent"
+                android:layout_height="43dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:text="@string/community_guidelines"
+                android:textColor="@color/brand_button"
+                style="@style/SubHeader1"
+                />
+        </LinearLayout>
+        <ImageView
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_gravity="start|top"
+            android:layout_marginTop="57dp"
+            android:layout_marginStart="40dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/sparkle"
+            />
+        <ImageView
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_gravity="start|top"
+            android:layout_marginTop="128dp"
+            android:layout_marginStart="53dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/sparkle"
+            />
+        <ImageView
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_gravity="start|top"
+            android:layout_marginTop="162dp"
+            android:layout_marginStart="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/sparkle"
+            />
+        <ImageView
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_gravity="end|top"
+            android:layout_marginTop="65dp"
+            android:layout_marginEnd="45dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/sparkle"
+            />
+        <ImageView
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_gravity="end|top"
+            android:layout_marginTop="92dp"
+            android:layout_marginEnd="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/sparkle"
+            />
+        <ImageView
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_gravity="end|top"
+            android:layout_marginTop="187dp"
+            android:layout_marginEnd="45dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/sparkle"
+            />
     </FrameLayout>
+    <ImageView
+        android:id="@+id/anchor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="-7dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitXY"
+        android:importantForAccessibility="no"
+        android:src="@drawable/about_hills"
+        />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:background="@color/brand_400"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+        <TextView
+            android:id="@+id/versionInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:fontFamily="@string/font_family_medium"
+            tools:text="Version 5.0 (1)"
+            />
+        <LinearLayout
+            android:id="@+id/update_available_wrapper"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:background="?attr/selectableItemBackground"
+            android:visibility="gone"
+            tools:visibility="visible">
+            <TextView
+                android:id="@+id/update_available_textview"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:fontFamily="@string/font_family_medium"
+                tools:text="Update available: 5.1 (2)"
+                />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/see_what_s_new"
+                android:textColor="@color/brand_600"
+                android:textSize="13sp"
+                android:fontFamily="@string/font_family_medium"
+                />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/sourceCodeLink"
+            android:layout_width="261dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/about_habitica_open_source"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:lineSpacingExtra="2sp"
+            android:fontFamily="@string/font_family_medium"
+            />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+            <FrameLayout
+                android:id="@+id/sourceCodeButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/about_source_code">
+                <FrameLayout
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/white_circle_background"
+                    android:backgroundTint="@color/brand_300">
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/about_social_github"
+                        />
+                </FrameLayout>
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/blueskyButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="32dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/bluesky">
+                <FrameLayout
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/white_circle_background"
+                    android:backgroundTint="@color/brand_300">
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/about_social_bluesky"
+                        />
+                </FrameLayout>
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/instagramButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="32dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/instagram">
+                <FrameLayout
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/white_circle_background"
+                    android:backgroundTint="@color/brand_300">
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/about_social_instagram"
+                        />
+                </FrameLayout>
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/privacy_policy_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:text="@string/privacy_policy"
+                android:textColor="@color/brand_600"
+                android:textSize="13sp"
+                android:fontFamily="@string/font_family_medium"
+                />
+            <TextView
+                android:id="@+id/terms_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="40dp"
+                android:minHeight="48dp"
+                android:gravity="center"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:text="@string/terms_of_service"
+                android:textColor="@color/brand_600"
+                android:textSize="13sp"
+                android:fontFamily="@string/font_family_medium"
+                />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>
 </com.habitrpg.android.habitica.ui.views.HabiticaScrollView>

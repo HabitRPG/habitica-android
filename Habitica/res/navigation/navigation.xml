@@ -256,12 +256,6 @@
             app:nullable="true"/>
     </fragment>
     <fragment
-        android:id="@+id/aboutFragment"
-        android:name="com.habitrpg.android.habitica.ui.fragments.AboutFragment"
-        android:label="@string/sidebar_about">
-        <deepLink app:uri="habitica.com/static/about" />
-    </fragment>
-    <fragment
         android:id="@+id/inboxFragment"
         android:name="com.habitrpg.android.habitica.ui.fragments.social.InboxOverviewFragment"
         android:label="@string/sidebar_inbox">
@@ -466,7 +460,8 @@
     <fragment
         android:id="@+id/supportMainFragment"
         android:name="com.habitrpg.android.habitica.ui.fragments.support.SupportMainFragment"
-        android:label="@string/support" >
+        android:label="@string/sidebar_help" >
+        <deepLink app:uri="habitica.com/static/about" />
         <action
             android:id="@+id/showFAQFragment"
             app:destination="@id/FAQOverviewFragment" />

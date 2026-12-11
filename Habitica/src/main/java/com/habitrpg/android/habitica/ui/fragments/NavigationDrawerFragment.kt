@@ -640,13 +640,6 @@ class NavigationDrawerFragment : DialogFragment() {
                     R.drawable.menu_help,
                 ),
             )
-            items.add(
-                HabiticaDrawerItem(
-                    R.id.aboutFragment,
-                    SIDEBAR_ABOUT,
-                    context.getString(R.string.sidebar_about),
-                ),
-            )
         }
 
         val promoItem = HabiticaDrawerItem(R.id.subscriptionPurchaseFragment, SIDEBAR_PROMO)
@@ -954,7 +947,6 @@ class NavigationDrawerFragment : DialogFragment() {
         const val SIDEBAR_ABOUT_HEADER = "about_header"
         const val SIDEBAR_NEWS = "news"
         const val SIDEBAR_HELP = "help"
-        const val SIDEBAR_ABOUT = "about"
 
         private const val STATE_SELECTED_POSITION = "selected_navigation_drawer_position"
     }
