@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="drawer_width">260dp</dimen>
+    <dimen name="drawer_width">320dp</dimen>
 </resources>

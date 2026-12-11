@@ -53,6 +53,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.lifecycleScope
@@ -1152,6 +1153,12 @@ open class MainActivity :
     private fun updateDrawerBehavior() {
         val layout = drawerLayout ?: return
         val contentView = binding.content.root
+        val drawerWidth = resources.getDimensionPixelSize(R.dimen.drawer_width)
+        findViewById<View>(R.id.navigation_drawer)?.let { drawerView ->
+            if (drawerView.layoutParams.width != drawerWidth) {
+                drawerView.updateLayoutParams { width = drawerWidth }
+            }
+        }
 
         val config = resources.configuration
         val shouldBePersistent =
@@ -1164,7 +1171,6 @@ open class MainActivity :
         if (isPersistentDrawerMode != null && shouldBePersistent == isPersistentDrawerMode) return
         isPersistentDrawerMode = shouldBePersistent
 
-        val drawerWidth = resources.getDimensionPixelSize(R.dimen.drawer_width)
         val contentLayoutParams = contentView.layoutParams as? ViewGroup.MarginLayoutParams
 
         if (shouldBePersistent) {
