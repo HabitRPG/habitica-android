@@ -69,6 +69,18 @@
         <item name="headerBackgroundColor">?attr/colorContentBackground</item>
         <item name="headerOffsetColor">?attr/colorWindowBackground</item>
         <item name="headerTextColor">@color/text_title</item>
+        <item name="menuHeaderBackground">@color/brand_300</item>
+        <item name="menuHeaderText">@color/white</item>
+        <item name="menuHeaderIcon">@color/white</item>
+        <item name="menuHeaderBubble">@color/brand_100</item>
+        <item name="menuText">?attr/textColorTintedPrimary</item>
+        <item name="menuIcon">@color/brand_400</item>
+        <item name="menuIconSelected">@color/brand_300</item>
+        <item name="menuSelectedBackground">@color/brand_50012</item>
+        <item name="menuLockBackground">@color/brand_600</item>
+        <item name="menuLockIcon">@color/brand_50</item>
+        <item name="menuPillBackground">@color/brand_400</item>
+        <item name="menuPillText">@color/white</item>
     </style>
 
     <style name="MainAppTheme" parent="AppTheme"></style>
@@ -87,6 +99,10 @@
         <item name="colorPrimaryText">@color/brand_600</item>
         <item name="colorPrimaryDark">@color/brand_400</item>
         <item name="textColorTintedPrimary">@color/brand_800</item>
+        <item name="menuIcon">@color/brand_500</item>
+        <item name="menuIconSelected">@color/brand_600</item>
+        <item name="menuLockBackground">@color/brand_100</item>
+        <item name="menuLockIcon">@color/brand_500</item>
     </style>
 
 
@@ -115,6 +131,17 @@
         <item name="tintedUiMain">@color/red_400</item>
         <item name="tintedUiSub">@color/red_10</item>
         <item name="tintedUiDetails">@color/red_1</item>
+        <item name="menuHeaderBackground">@color/red_100</item>
+        <item name="menuHeaderText">@color/red_00</item>
+        <item name="menuHeaderIcon">@color/red_1</item>
+        <item name="menuHeaderBubble">@color/red_500</item>
+        <item name="menuIcon">?attr/tintedUiSub</item>
+        <item name="menuIconSelected">?attr/menuText</item>
+        <item name="menuSelectedBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockBackground">@color/menu_lock_background</item>
+        <item name="menuLockIcon">?attr/tintedUiSub</item>
+        <item name="menuPillBackground">@color/red_400</item>
+        <item name="menuPillText">@color/red_1</item>
     </style>
 
     <style name="MainAppTheme.Red.Dark">
@@ -127,6 +154,9 @@
         <item name="colorPrimaryText">@color/red_600</item>
         <item name="textColorTintedSecondary">@color/red_500</item>
         <item name="textColorTintedPrimary">@color/red_700</item>
+        <item name="menuIcon">?attr/textColorTintedSecondary</item>
+        <item name="menuLockBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockIcon">?attr/textColorTintedSecondary</item>
     </style>
 
     <style name="MainAppTheme.Maroon">
@@ -153,6 +183,18 @@
         <item name="tintedUiMain">@color/maroon_400</item>
         <item name="tintedUiSub">@color/maroon_10</item>
         <item name="tintedUiDetails">@color/maroon_1</item>
+        <item name="menuHeaderBackground">@color/maroon_100</item>
+        <item name="menuHeaderText">@color/maroon_00</item>
+        <item name="menuHeaderIcon">@color/red_1</item>
+        <item name="menuHeaderBubble">@color/maroon_500</item>
+        <item name="menuText">@color/red_1</item>
+        <item name="menuIcon">?attr/tintedUiSub</item>
+        <item name="menuIconSelected">?attr/menuText</item>
+        <item name="menuSelectedBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockBackground">@color/menu_lock_background</item>
+        <item name="menuLockIcon">?attr/tintedUiSub</item>
+        <item name="menuPillBackground">@color/maroon_500</item>
+        <item name="menuPillText">@color/red_1</item>
     </style>
 
     <style name="MainAppTheme.Maroon.Dark">
@@ -164,6 +206,10 @@
         <item name="colorPrimaryText">@color/maroon_600</item>
         <item name="textColorTintedSecondary">@color/maroon_500</item>
         <item name="textColorTintedPrimary">@color/maroon_700</item>
+        <item name="menuText">?attr/textColorTintedPrimary</item>
+        <item name="menuIcon">?attr/textColorTintedSecondary</item>
+        <item name="menuLockBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockIcon">?attr/textColorTintedSecondary</item>
     </style>
 
     <style name="MainAppTheme.Orange">
@@ -191,6 +237,17 @@
         <item name="tintedUiMain">@color/orange_400</item>
         <item name="tintedUiSub">@color/orange_10</item>
         <item name="tintedUiDetails">@color/orange_1</item>
+        <item name="menuHeaderBackground">@color/orange_100</item>
+        <item name="menuHeaderText">@color/orange_00</item>
+        <item name="menuHeaderIcon">@color/orange_1</item>
+        <item name="menuHeaderBubble">@color/orange_500</item>
+        <item name="menuIcon">?attr/tintedUiSub</item>
+        <item name="menuIconSelected">?attr/menuText</item>
+        <item name="menuSelectedBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockBackground">@color/menu_lock_background</item>
+        <item name="menuLockIcon">?attr/tintedUiSub</item>
+        <item name="menuPillBackground">@color/orange_400</item>
+        <item name="menuPillText">@color/orange_1</item>
     </style>
 
     <style name="MainAppTheme.Orange.Dark">
@@ -203,6 +260,9 @@
         <item name="colorPrimaryText">@color/orange_600</item>
         <item name="textColorTintedSecondary">@color/orange_500</item>
         <item name="textColorTintedPrimary">@color/orange_700</item>
+        <item name="menuIcon">?attr/textColorTintedSecondary</item>
+        <item name="menuLockBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockIcon">?attr/textColorTintedSecondary</item>
     </style>
 
     <style name="MainAppTheme.Yellow">
@@ -230,6 +290,17 @@
         <item name="tintedUiMain">@color/yellow_400</item>
         <item name="tintedUiSub">@color/yellow_10</item>
         <item name="tintedUiDetails">@color/yellow_1</item>
+        <item name="menuHeaderBackground">@color/yellow_100</item>
+        <item name="menuHeaderText">@color/yellow_00</item>
+        <item name="menuHeaderIcon">@color/yellow_1</item>
+        <item name="menuHeaderBubble">@color/yellow_500</item>
+        <item name="menuIcon">?attr/tintedUiSub</item>
+        <item name="menuIconSelected">?attr/menuText</item>
+        <item name="menuSelectedBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockBackground">@color/menu_lock_background</item>
+        <item name="menuLockIcon">?attr/tintedUiSub</item>
+        <item name="menuPillBackground">@color/yellow_400</item>
+        <item name="menuPillText">@color/yellow_1</item>
     </style>
 
     <style name="MainAppTheme.Yellow.Dark">
@@ -242,6 +313,9 @@
         <item name="colorPrimaryText">@color/yellow_600</item>
         <item name="textColorTintedSecondary">@color/yellow_500</item>
         <item name="textColorTintedPrimary">@color/yellow_700</item>
+        <item name="menuIcon">?attr/textColorTintedSecondary</item>
+        <item name="menuLockBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockIcon">?attr/textColorTintedSecondary</item>
     </style>
 
     <style name="MainAppTheme.Green">
@@ -269,6 +343,17 @@
         <item name="tintedUiMain">@color/green_400</item>
         <item name="tintedUiSub">@color/green_10</item>
         <item name="tintedUiDetails">@color/green_1</item>
+        <item name="menuHeaderBackground">@color/green_100</item>
+        <item name="menuHeaderText">@color/green_00</item>
+        <item name="menuHeaderIcon">@color/green_1</item>
+        <item name="menuHeaderBubble">@color/green_500</item>
+        <item name="menuIcon">?attr/tintedUiSub</item>
+        <item name="menuIconSelected">?attr/menuText</item>
+        <item name="menuSelectedBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockBackground">@color/menu_lock_background</item>
+        <item name="menuLockIcon">?attr/tintedUiSub</item>
+        <item name="menuPillBackground">@color/green_400</item>
+        <item name="menuPillText">@color/green_1</item>
     </style>
 
     <style name="MainAppTheme.Green.Dark">
@@ -281,6 +366,9 @@
         <item name="colorPrimaryText">@color/green_600</item>
         <item name="textColorTintedSecondary">@color/green_500</item>
         <item name="textColorTintedPrimary">@color/green_700</item>
+        <item name="menuIcon">?attr/textColorTintedSecondary</item>
+        <item name="menuLockBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockIcon">?attr/textColorTintedSecondary</item>
     </style>
 
     <style name="MainAppTheme.Teal">
@@ -308,6 +396,17 @@
         <item name="tintedUiMain">@color/teal_400</item>
         <item name="tintedUiSub">@color/teal_10</item>
         <item name="tintedUiDetails">@color/teal_1</item>
+        <item name="menuHeaderBackground">@color/teal_100</item>
+        <item name="menuHeaderText">@color/teal_00</item>
+        <item name="menuHeaderIcon">@color/teal_1</item>
+        <item name="menuHeaderBubble">@color/teal_500</item>
+        <item name="menuIcon">?attr/tintedUiSub</item>
+        <item name="menuIconSelected">?attr/menuText</item>
+        <item name="menuSelectedBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockBackground">@color/menu_lock_background</item>
+        <item name="menuLockIcon">?attr/tintedUiSub</item>
+        <item name="menuPillBackground">@color/teal_400</item>
+        <item name="menuPillText">@color/teal_1</item>
     </style>
 
     <style name="MainAppTheme.Teal.Dark">
@@ -320,6 +419,9 @@
         <item name="colorPrimaryText">@color/teal_600</item>
         <item name="textColorTintedSecondary">@color/teal_500</item>
         <item name="textColorTintedPrimary">@color/teal_700</item>
+        <item name="menuIcon">?attr/textColorTintedSecondary</item>
+        <item name="menuLockBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockIcon">?attr/textColorTintedSecondary</item>
     </style>
 
     <style name="MainAppTheme.Blue">
@@ -347,6 +449,17 @@
         <item name="tintedUiMain">@color/blue_400</item>
         <item name="tintedUiSub">@color/blue_10</item>
         <item name="tintedUiDetails">@color/blue_1</item>
+        <item name="menuHeaderBackground">@color/blue_100</item>
+        <item name="menuHeaderText">@color/blue_00</item>
+        <item name="menuHeaderIcon">@color/blue_1</item>
+        <item name="menuHeaderBubble">@color/blue_500</item>
+        <item name="menuIcon">?attr/tintedUiSub</item>
+        <item name="menuIconSelected">?attr/menuText</item>
+        <item name="menuSelectedBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockBackground">@color/menu_lock_background</item>
+        <item name="menuLockIcon">?attr/tintedUiSub</item>
+        <item name="menuPillBackground">@color/blue_400</item>
+        <item name="menuPillText">@color/blue_1</item>
     </style>
 
     <style name="MainAppTheme.Blue.Dark">
@@ -359,6 +472,9 @@
         <item name="colorPrimaryText">@color/blue_600</item>
         <item name="textColorTintedSecondary">@color/blue_500</item>
         <item name="textColorTintedPrimary">@color/blue_700</item>
+        <item name="menuIcon">?attr/textColorTintedSecondary</item>
+        <item name="menuLockBackground">?attr/colorTintedBackgroundOffset</item>
+        <item name="menuLockIcon">?attr/textColorTintedSecondary</item>
     </style>
 
     <style name="MyWidgetTheme">

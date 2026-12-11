@@ -22,6 +22,18 @@
     <attr name="tintedUiMain" format="color" />
     <attr name="tintedUiSub" format="color" />
     <attr name="tintedUiDetails" format="color" />
+    <attr name="menuHeaderBackground" format="color" />
+    <attr name="menuHeaderText" format="color" />
+    <attr name="menuHeaderIcon" format="color" />
+    <attr name="menuHeaderBubble" format="color" />
+    <attr name="menuText" format="color" />
+    <attr name="menuIcon" format="color" />
+    <attr name="menuIconSelected" format="color" />
+    <attr name="menuSelectedBackground" format="color" />
+    <attr name="menuLockBackground" format="color" />
+    <attr name="menuLockIcon" format="color" />
+    <attr name="menuPillBackground" format="color" />
+    <attr name="menuPillText" format="color" />
     <attr name="textColorSecondaryDark" format="color" />
     <attr name="statsColor" format="color" />
     <attr name="statsTitle" format="string" />
