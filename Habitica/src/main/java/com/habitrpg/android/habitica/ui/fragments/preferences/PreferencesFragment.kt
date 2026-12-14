@@ -23,6 +23,7 @@ import com.habitrpg.android.habitica.data.ApiClient
 import com.habitrpg.android.habitica.data.ContentRepository
 import com.habitrpg.android.habitica.extensions.addCancelButton
 import com.habitrpg.android.habitica.helpers.AppConfigManager
+import com.habitrpg.android.habitica.helpers.ClientConfigKey
 import com.habitrpg.android.habitica.helpers.SoundManager
 import com.habitrpg.android.habitica.helpers.TaskAlarmManager
 import com.habitrpg.android.habitica.helpers.notifications.PushNotificationManager
@@ -131,7 +132,7 @@ class PreferencesFragment :
         launchScreenPreference?.summary = launchScreenPreference.entry ?: "Habits"
 
         val taskDisplayPreference = findPreference("task_display") as? ListPreference
-        if (configManager.enableTaskDisplayMode()) {
+        if (configManager.value(ClientConfigKey.enableTaskDisplayMode)) {
             taskDisplayPreference?.isVisible = true
             taskDisplayPreference?.summary = taskDisplayPreference.entry
         } else {
@@ -641,7 +642,6 @@ class PreferencesFragment :
         if (configManager.testingLevel() == AppTestingLevel.STAFF || BuildConfig.DEBUG) {
             customServerUrlDebugPreference?.isVisible = true
             activePromoDebugPreference?.isVisible = true
-            taskListPreference?.isVisible = true
         }
         if (BuildConfig.DEBUG.not()) {
             customServerUrlReleaseCategory?.isVisible = customServerUrlReleasePreference?.summary.isNullOrEmpty().not()

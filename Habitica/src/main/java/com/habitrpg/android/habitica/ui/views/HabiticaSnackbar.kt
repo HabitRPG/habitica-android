@@ -11,7 +11,6 @@ import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import com.google.android.material.snackbar.BaseTransientBottomBar
-import com.google.android.material.snackbar.Snackbar
 import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.databinding.SnackbarViewBinding
 import com.habitrpg.common.habitica.helpers.Animations
@@ -184,7 +183,7 @@ class HabiticaSnackbar
                 isCelebratory: Boolean = false,
                 isSubscriberBenefit: Boolean = false,
                 hideIconBackground: Boolean = false,
-                duration: Int = Snackbar.LENGTH_LONG,
+                duration: Int = LENGTH_LONG,
             ) {
                 showSnackbar(
                     container,
@@ -212,7 +211,7 @@ class HabiticaSnackbar
                 isCelebratory: Boolean = false,
                 isSubscriberBenefit: Boolean = false,
                 hideIconBackground: Boolean = false,
-                duration: Int = Snackbar.LENGTH_LONG,
+                duration: Int = LENGTH_LONG,
             ) {
                 showSnackbar(
                     container,
@@ -242,7 +241,7 @@ class HabiticaSnackbar
                 isCelebratory: Boolean = false,
                 isSubscriberBenefit: Boolean = false,
                 hideIconBackground: Boolean = false,
-                duration: Int = Snackbar.LENGTH_LONG,
+                duration: Int = LENGTH_LONG,
             ) {
                 showSnackbar(
                     container,
@@ -270,7 +269,7 @@ class HabiticaSnackbar
                 isCelebratory: Boolean = false,
                 isSubscriberBenefit: Boolean = false,
                 hideIconBackground: Boolean = false,
-                duration: Int = Snackbar.LENGTH_LONG,
+                duration: Int = LENGTH_LONG,
             ) {
                 showSnackbar(
                     container,
@@ -302,7 +301,7 @@ class HabiticaSnackbar
                 isCelebratory: Boolean = false,
                 isSubscriberBenefit: Boolean = false,
                 hideIconBackground: Boolean = false,
-                duration: Int = Snackbar.LENGTH_LONG,
+                duration: Int = LENGTH_LONG,
             ) {
                 val snackbar =
                     make(container, duration)
