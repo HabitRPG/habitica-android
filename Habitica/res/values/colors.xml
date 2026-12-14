@@ -35,7 +35,6 @@
     <color name="subscription_description_text">#b1000000</color>
     <color name="armoire_text">@color/gray_200</color>
     <color name="white_95_alpha">#f2ffffff</color>
-    <color name="white_80_alpha">#ccffffff</color>
     <color name="white_75_alpha">#bfffffff</color>
     <color name="white_50_alpha">#7fffffff</color>
     <color name="white_15_alpha">#26ffffff</color>

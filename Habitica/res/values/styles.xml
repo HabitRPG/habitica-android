@@ -918,11 +918,6 @@
         <item name="android:textColor">@color/text_brand_neon</item>
     </style>
 
-    <style name="HabiticaButton.Offset" parent="HabiticaButton">
-        <item name="android:backgroundTint">@color/offset_background</item>
-        <item name="android:textColor">@color/brand_400</item>
-    </style>
-
     <style name="HabiticaButton.Red" parent="HabiticaButton">
         <item name="android:backgroundTint">@color/red_100</item>
     </style>
