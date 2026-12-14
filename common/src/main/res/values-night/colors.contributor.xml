@@ -10,4 +10,5 @@
     <color name="contributor_7">@color/teal_500</color>
     <color name="contributor_mod">@color/blue_500</color>
     <color name="contributor_staff">@color/brand_600</color>
+    <color name="contributor_npc">@color/gray_700</color>
 </resources>
