@@ -263,7 +263,7 @@ class NavigationDrawerFragment : DialogFragment() {
                                 else -> R.string.open
                             }
                         seasonalItem.pillText = requireContext().getString(seasonID)
-                        seasonalItem.icon = getSeasonalShopIcon(season)
+                        seasonalItem.icon = getSeasonalShopIcon(seasonID)
                         adapter.updateItem(seasonalItem)
                     }
                 }
@@ -354,12 +354,12 @@ class NavigationDrawerFragment : DialogFragment() {
         adapter.updateItem(market)
     }
 
-    private fun getSeasonalShopIcon(season: String?): Int =
-        when (season) {
-            "spring" -> R.drawable.menu_seasonal_shop_spring
-            "summer" -> R.drawable.menu_seasonal_shop_summer
-            "fall", "habitoween", "thanksgiving" -> R.drawable.menu_seasonal_shop_fall
-            "winter", "nye", "birthday", "valentines" -> R.drawable.menu_seasonal_shop_winter
+    private fun getSeasonalShopIcon(seasonID: Int?): Int =
+        when (seasonID) {
+            R.string.spring -> R.drawable.menu_seasonal_shop_spring
+            R.string.summer -> R.drawable.menu_seasonal_shop_summer
+            R.string.fall -> R.drawable.menu_seasonal_shop_fall
+            R.string.winter -> R.drawable.menu_seasonal_shop_winter
             else -> {
                 when (Calendar.getInstance().get(Calendar.MONTH)) {
                     Calendar.MARCH, Calendar.APRIL, Calendar.MAY -> R.drawable.menu_seasonal_shop_spring
