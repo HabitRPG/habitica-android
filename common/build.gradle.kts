@@ -117,6 +117,11 @@ kotlin {
     jvmToolchain(11)
 }
 
+// Robolectric and JUnit need a newer JVM than the one the module compiles with
+tasks.withType<Test>().configureEach {
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
+}
+
 tasks.withType<KotlinJvmCompile>().configureEach {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
@@ -147,6 +152,9 @@ dependencies {
     implementation(libs.material)
 
     testImplementation(libs.bundles.test.implementation)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.junit4)
+    testRuntimeOnly(libs.bundles.robolectric.test.runtime)
     androidTestImplementation(libs.bundles.android.test.implementation)
 
     implementation(libs.activity.compose)

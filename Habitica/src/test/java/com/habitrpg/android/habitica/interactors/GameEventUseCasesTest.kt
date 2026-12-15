@@ -33,7 +33,12 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -80,6 +85,7 @@ class TestSnackbarActivity :
     }
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en-rUS")
@@ -95,6 +101,8 @@ class GameEventUseCasesTest {
     @Before
     fun setUp() {
         hiltRule.inject()
+        // UseCase switches to Dispatchers.Main, which would deadlock with runBlocking on the main thread.
+        Dispatchers.setMain(UnconfinedTestDispatcher())
         baseActivity = Robolectric.buildActivity(TestBaseActivity::class.java).get()
         baseActivity.setTheme(R.style.MainAppTheme)
         snackbarActivity = Robolectric.buildActivity(TestSnackbarActivity::class.java).setup().get()
@@ -104,6 +112,7 @@ class GameEventUseCasesTest {
     fun tearDown() {
         ShadowDialog.getShownDialogs().forEach { if (it.isShowing) it.dismiss() }
         shadowOf(Looper.getMainLooper()).idle()
+        Dispatchers.resetMain()
     }
 
     private fun latestDialog(): Dialog = ShadowDialog.getLatestDialog().shouldNotBeNull()

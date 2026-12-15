@@ -8,6 +8,11 @@ import com.habitrpg.android.habitica.helpers.AppConfigManager
 import com.habitrpg.android.habitica.helpers.ClientConfigKey
 import com.habitrpg.android.habitica.helpers.CrashReporter
 import com.habitrpg.android.habitica.helpers.NotificationsManager
+import com.habitrpg.android.habitica.models.LeaveChallengeBody
+import com.habitrpg.android.habitica.models.Tag
+import com.habitrpg.android.habitica.models.social.Challenge
+import com.habitrpg.android.habitica.models.social.Group
+import com.habitrpg.android.habitica.models.tasks.Task
 import com.habitrpg.android.habitica.ui.activities.BaseActivity
 import com.habitrpg.common.habitica.api.HostConfig
 import com.habitrpg.shared.habitica.models.PurchaseValidationRequest
@@ -257,9 +262,52 @@ class ApiClientImplTest :
                     "POST /tasks/task-1/assign" to { assignToTask("task-1", listOf("member-1")) },
                     "POST /tasks/task-1/unassign/member-1" to { unassignFromTask("task-1", "member-1") },
                     "POST /tasks/task-1/needs-work/member-1" to { markTaskNeedsWork("task-1", "member-1") },
+                    "GET /inbox/messages" to { retrieveInboxMessages("member-1", 0) },
+                    "GET /inbox/conversations" to { retrieveInboxConversations() },
+                    "POST /tasks/unlink-all/challenge-1" to { unlinkAllTasks("challenge-1", "keep-all") },
+                    "GET /tasks/user" to { getTasks("dailys", "2024-03-05") },
+                    "POST /user/unlock" to { unlockPath("shirt.black") },
+                    "POST /tasks/bulk-score" to { bulkScoreTasks(listOf(mapOf("id" to "task-1", "direction" to "up"))) },
+                    "POST /group-tasks/task-1/move/to/2" to { postGroupTaskNewPosition("task-1", 2) },
+                    "POST /tasks/user" to { createTask(Task()) },
+                    "POST /tasks/user" to { createTasks(listOf(Task())) },
+                    "POST /tasks/group/group-1" to { createGroupTask("group-1", Task()) },
+                    "PUT /tasks/task-1" to { updateTask("task-1", Task()) },
+                    "POST /tags" to { createTag(Tag()) },
+                    "PUT /tags/tag-1" to { updateTag("tag-1", Tag()) },
+                    "POST /user/class/cast/fireball" to { useSkill("fireball", "self") },
+                    "POST /user/change-class" to { changeClass(null) },
+                    "POST /groups" to { createGroup(Group()) },
+                    "PUT /groups/group-1" to { updateGroup("group-1", Group()) },
+                    "POST /groups/group-1/removeMember/member-1" to { removeMemberFromGroup("group-1", "member-1") },
+                    "POST /groups/group-1/chat" to { postGroupChat("group-1", mapOf("message" to "Hi")) },
+                    "GET /groups/group-1/members" to { getGroupMembers("group-1", true) },
+                    "GET /groups/group-1/members" to { getGroupMembers("group-1", true, "member-30") },
+                    "GET /groups/group-1/invites" to { getGroupInvites("group-1", true) },
+                    "POST /groups/group-1/quests/force-start" to { forceStartQuest("group-1", Group()) },
+                    "POST /groups/group-1/chat/message-1/flag" to { flagMessage("group-1", "message-1", mutableMapOf()) },
+                    "POST /members/flag-private-message/message-1" to { flagInboxMessage("message-1", mutableMapOf()) },
+                    "POST /members/member-1/flag" to { reportMember("member-1", mapOf()) },
+                    "POST /user/custom-day-start" to { changeCustomDayStart(mapOf("dayStart" to 4)) },
+                    "GET /members/find/tes" to { findUsernames("tes", "party", "group-1") },
+                    "POST /members/send-private-message" to { postPrivateMessage(mapOf("message" to "Hi")) },
+                    "GET /challenges/user" to { getUserChallenges(1, false) },
+                    "GET /tasks/challenge/challenge-1" to { getChallengeTasks("challenge-1") },
+                    "POST /challenges" to { createChallenge(Challenge()) },
+                    "PUT /challenges/challenge-1" to { updateChallenge(Challenge().apply { id = "challenge-1" }) },
+                    "POST /tasks/challenge/challenge-1" to { createChallengeTasks("challenge-1", listOf(Task())) },
+                    "POST /tasks/challenge/challenge-1" to { createChallengeTask("challenge-1", Task()) },
+                    "POST /challenges/challenge-1/leave" to { leaveChallenge("challenge-1", LeaveChallengeBody("keep-all")) },
+                    "POST /notifications/read" to { readNotifications(mapOf("notificationIds" to listOf("n1"))) },
+                    "GET /shops/market-gear" to { retrieveMarketGear() },
+                    "GET /client-config" to { getClientConfig() },
+                    "POST /user/reset-password" to { sendPasswordResetEmail("a@b.c") },
+                    "PUT /user/auth/update-username" to { updateUsername("tester") },
+                    "POST /user/auth/verify-username" to { verifyUsername("tester") },
+                    "POST /user/auth/check-email" to { verifyEmail("a@b.c") },
                 )
-            endpoints.forEach { (route, call) ->
-                "call $route" {
+            endpoints.forEachIndexed { index, (route, call) ->
+                "call $route (${index + 1})" {
                     enqueue()
                     apiClient.call()
                     takeRequest().route() shouldBe route
@@ -366,6 +414,20 @@ class ApiClientImplTest :
                 body shouldContain "\"int\":2"
                 body shouldContain "\"con\":3"
                 body shouldContain "\"per\":4"
+            }
+
+            "send the password when deleting the account" {
+                enqueue()
+                apiClient.deleteAccount("secret")
+                val request = takeRequest()
+                request.route() shouldBe "DELETE /user"
+                request.bodyText() shouldBe """{"password":"secret"}"""
+            }
+
+            "send the password when changing the login name" {
+                enqueue()
+                apiClient.updateLoginName("tester", "secret")
+                takeRequest().bodyText() shouldBe """{"password":"secret","username":"tester"}"""
             }
 
             "send the recipient and amount when gifting gems" {

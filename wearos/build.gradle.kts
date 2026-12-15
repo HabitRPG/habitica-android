@@ -180,4 +180,6 @@ dependencies {
     testImplementation(libs.bundles.test.implementation)
     testImplementation(libs.mockk.android)
     testImplementation(libs.turbine)
+    testImplementation(libs.coroutine.test)
+    testImplementation(libs.okhttp.mockwebserver)
 }

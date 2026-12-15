@@ -2,7 +2,9 @@ package com.habitrpg.android.habitica.ui.viewmodels
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Resources
 import androidx.lifecycle.MutableLiveData
+import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.data.ContentRepository
 import com.habitrpg.android.habitica.data.TagRepository
 import com.habitrpg.android.habitica.data.TaskRepository
@@ -11,9 +13,11 @@ import com.habitrpg.android.habitica.helpers.AppConfigManager
 import com.habitrpg.android.habitica.helpers.TaskAlarmManager
 import com.habitrpg.android.habitica.models.Tag
 import com.habitrpg.android.habitica.models.TeamPlan
+import com.habitrpg.android.habitica.models.members.Member
 import com.habitrpg.android.habitica.models.social.Group
 import com.habitrpg.android.habitica.models.tasks.Task
 import com.habitrpg.android.habitica.models.tasks.TaskGroupPlan
+import com.habitrpg.android.habitica.models.user.Profile
 import com.habitrpg.android.habitica.models.user.User
 import com.habitrpg.shared.habitica.models.tasks.TaskType
 import io.kotest.core.spec.style.WordSpec
@@ -370,6 +374,35 @@ class TasksViewModelTest :
                 viewModel.canAddTasks() shouldBe true
                 every { userRepository.getTeamPlan("team-1") } returns flowOf(null)
                 viewModel.canAddTasks() shouldBe false
+            }
+        }
+
+        "assignedTextForTask" should {
+            val resources =
+                mockk<Resources> {
+                    every { getString(R.string.you) } returns "You"
+                    every { getQuantityString(R.plurals.you_x_others, any(), *anyVararg()) } answers { "You and ${secondArg<Int>()}" }
+                    every { getQuantityString(R.plurals.people, any(), *anyVararg()) } answers { "${secondArg<Int>()} people" }
+                }
+
+            "mention the user first" {
+                makeViewModel().assignedTextForTask(resources, listOf("user-1")) shouldBe "You"
+                makeViewModel().assignedTextForTask(resources, listOf("user-2", "user-1", "user-3")) shouldBe "You and 2"
+            }
+
+            "use the name of a single other member" {
+                val member =
+                    Member().apply {
+                        id = "user-2"
+                        profile = Profile().apply { name = "Tester" }
+                    }
+                every { mainUserViewModel.currentTeamPlanMembersData } returns MutableLiveData(listOf(member))
+                makeViewModel().assignedTextForTask(resources, listOf("user-2")) shouldBe "Tester"
+                makeViewModel().assignedTextForTask(resources, listOf("user-3")) shouldBe ""
+            }
+
+            "count several other members" {
+                makeViewModel().assignedTextForTask(resources, listOf("user-2", "user-3")) shouldBe "2 people"
             }
         }
     })

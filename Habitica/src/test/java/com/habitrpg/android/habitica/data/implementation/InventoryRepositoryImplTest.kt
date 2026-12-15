@@ -13,8 +13,12 @@ import com.habitrpg.android.habitica.models.inventory.Pet
 import com.habitrpg.android.habitica.models.inventory.QuestContent
 import com.habitrpg.android.habitica.models.responses.BuyResponse
 import com.habitrpg.android.habitica.models.shops.ShopItem
+import com.habitrpg.android.habitica.models.user.Gear
 import com.habitrpg.android.habitica.models.user.Items
+import com.habitrpg.android.habitica.models.user.Outfit
 import com.habitrpg.android.habitica.models.user.OwnedItem
+import com.habitrpg.android.habitica.models.user.OwnedMount
+import com.habitrpg.android.habitica.models.user.OwnedPet
 import com.habitrpg.android.habitica.models.user.Stats
 import com.habitrpg.android.habitica.models.user.User
 import com.habitrpg.android.habitica.modules.AuthenticationHandler
@@ -27,6 +31,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 
 class InventoryRepositoryImplTest :
@@ -199,6 +204,64 @@ class InventoryRepositoryImplTest :
                 coVerify { apiClient.equipItem("costume", "weapon_1") }
             }
         }
+        "equip" should {
+            fun liveUser(): User {
+                val user =
+                    User().apply {
+                        items =
+                            Items().apply {
+                                gear =
+                                    Gear().apply {
+                                        equipped = Outfit()
+                                        costume = Outfit()
+                                    }
+                            }
+                    }
+                every { localRepository.getLiveUser("user-1") } returns user
+                every { localRepository.modify(user, any()) } answers { secondArg<(User) -> Unit>().invoke(user) }
+                return user
+            }
+
+            val slots: Map<String, (Outfit) -> String?> =
+                mapOf(
+                    "weapon_1" to { it.weapon },
+                    "armor_1" to { it.armor },
+                    "shield_1" to { it.shield },
+                    "eyewear_1" to { it.eyeWear },
+                    "head_1" to { it.head },
+                    "back_1" to { it.back },
+                    "headAccessory_1" to { it.headAccessory },
+                    "body_1" to { it.body },
+                )
+            slots.forEach { (key, slot) ->
+                "put $key into its slot before the server responds" {
+                    val gear = liveUser().items?.gear
+                    coEvery { apiClient.equipItem(any(), key) } returns null
+                    repository.equip("equipped", key)
+                    gear?.equipped?.let(slot) shouldBe key
+                    gear?.costume?.let(slot) shouldBe ""
+                    repository.equip("costume", key)
+                    gear?.costume?.let(slot) shouldBe key
+                }
+            }
+
+            "set the current pet and mount" {
+                val user = liveUser()
+                coEvery { apiClient.equipItem(any(), any()) } returns null
+                repository.equip("pet", "Wolf-Base")
+                repository.equip("mount", "Fox-Base")
+                user.items?.currentPet shouldBe "Wolf-Base"
+                user.items?.currentMount shouldBe "Fox-Base"
+            }
+
+            "use the pet and mount from the response" {
+                val user = liveUser()
+                val items = Items().apply { currentPet = "Cactus-Base" }
+                coEvery { apiClient.equipItem("pet", "Wolf-Base") } returns items
+                repository.equip("pet", "Wolf-Base") shouldBe items
+                user.items?.currentPet shouldBe "Cactus-Base"
+            }
+        }
         "hatchPet" should {
             "apply the local change immediately" {
                 val egg = Egg().apply { key = "egg-1" }
@@ -227,10 +290,53 @@ class InventoryRepositoryImplTest :
                 verify { localRepository.save(user) }
             }
 
+            "use the stats and items of the response" {
+                val user =
+                    User().apply {
+                        stats =
+                            Stats().apply {
+                                gp = 100.0
+                                mp = 3.0
+                            }
+                    }
+                every { localRepository.getUnmanagedCopy(user) } returns user
+                every { localRepository.save(user) } returns Unit
+                val response =
+                    BuyResponse().apply {
+                        items = Items()
+                        hp = 50.0
+                        exp = 12.0
+                        gp = 75.0
+                        lvl = 4
+                    }
+                coEvery { apiClient.buyItem("potion", 1) } returns response
+                repository.buyItem(user, "potion", 10.0, 1)
+                user.items shouldBe response.items
+                user.stats?.hp shouldBe 50.0
+                user.stats?.exp shouldBe 12.0
+                user.stats?.gp shouldBe 75.0
+                user.stats?.lvl shouldBe 4
+                user.stats?.mp shouldBe 3.0
+            }
+
             "return null when the API returns nothing" {
                 coEvery { apiClient.buyItem("gear_1", 1) } returns null
                 val result = repository.buyItem(User(), "gear_1", 10.0, 1)
                 result shouldBe null
+            }
+        }
+        "user specific queries" should {
+            "use the id of the logged in user" {
+                val eggs = listOf(OwnedItem().apply { key = "Wolf" })
+                val pets = listOf(OwnedPet().apply { key = "Wolf-Base" })
+                val mounts = listOf(OwnedMount().apply { key = "Fox-Base" })
+                every { authenticationHandler.userIDFlow } returns flowOf("user-1")
+                every { localRepository.getOwnedItems("eggs", "user-1", false) } returns flowOf(eggs)
+                every { localRepository.getOwnedPets("user-1") } returns flowOf(pets)
+                every { localRepository.getOwnedMounts("user-1") } returns flowOf(mounts)
+                repository.getOwnedItems("eggs", false).first() shouldBe eggs
+                repository.getOwnedPets().first() shouldBe pets
+                repository.getOwnedMounts().first() shouldBe mounts
             }
         }
         "purchaseItem" should {
