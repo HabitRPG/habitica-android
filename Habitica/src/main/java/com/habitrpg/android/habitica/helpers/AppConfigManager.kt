@@ -192,7 +192,7 @@ class AppConfigManager(
                         event.start,
                         event.end,
                     )
-                if (thisPromo != null) {
+                if (thisPromo != null && thisPromo.endDate.after(Date())) {
                     promo = thisPromo
                 }
             }
