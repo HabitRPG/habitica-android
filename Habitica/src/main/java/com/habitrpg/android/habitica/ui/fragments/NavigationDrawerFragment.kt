@@ -371,9 +371,12 @@ class NavigationDrawerFragment : DialogFragment() {
         }
 
     private fun updateUser(user: User) {
-        binding?.avatarView?.setOnClickListener {
-            MainNavigationController.navigate(MainNavDirections.openProfileActivity(user.id ?: ""))
-        }
+        val openProfile =
+            View.OnClickListener {
+                MainNavigationController.navigate(MainNavDirections.openProfileActivity(user.id ?: ""))
+            }
+        binding?.avatarView?.setOnClickListener(openProfile)
+        binding?.nameWrapper?.setOnClickListener(openProfile)
 
         setMessagesCount(user.inbox)
         setSettingsCount(if (user.flags?.verifiedUsername != true) 1 else 0)

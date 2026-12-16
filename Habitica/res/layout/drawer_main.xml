@@ -42,6 +42,7 @@
         </com.habitrpg.android.habitica.ui.RoundedFrameLayout>
 
         <LinearLayout
+            android:id="@+id/nameWrapper"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
