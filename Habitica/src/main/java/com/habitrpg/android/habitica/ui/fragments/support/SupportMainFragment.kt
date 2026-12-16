@@ -125,7 +125,7 @@ class SupportMainFragment : BaseMainFragment<FragmentSupportMainBinding>() {
 
         var versionText = getString(R.string.version_info, versionName, versionCode)
         if (appConfigManager.testingLevel() != AppTestingLevel.PRODUCTION) {
-            versionText += " " + appConfigManager.testingLevel().name
+            versionText += " " + appConfigManager.testingLevel().name.lowercase()
         }
         binding?.versionInfo?.text = versionText
         binding?.versionInfo?.setOnClickListener { onVersionNumberTapped() }
