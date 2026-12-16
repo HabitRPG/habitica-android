@@ -119,7 +119,7 @@ class NavigationDrawerAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() 
                 promoView.layoutParams =
                     ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        148.dpToPx(parent.context),
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
                     )
                 PromoMenuViewHolder(promoView)
             }

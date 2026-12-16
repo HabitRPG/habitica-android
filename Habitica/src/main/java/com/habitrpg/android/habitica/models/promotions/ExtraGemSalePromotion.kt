@@ -48,7 +48,7 @@ abstract class ExtraGemSalePromotion(
 
     override fun configurePromoMenuView(view: PromoMenuView) {
         val context = view.context
-        view.setBackgroundColor(backgroundColor(context))
+        view.setCardBackground(backgroundColor(context))
         view.setTitleImage(ContextCompat.getDrawable(context, titleRes))
         view.setTitleText(null)
         view.setSubtitleText(context.getString(R.string.gem_promo_menu_description))

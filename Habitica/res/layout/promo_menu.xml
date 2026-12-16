@@ -1,76 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:parentTag="android.widget.RelativeLayout">
-    <LinearLayout
-        android:id="@+id/contentWrapper"
-        android:layout_width="wrap_content"
+    <RelativeLayout
+        android:id="@+id/card"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_centerHorizontal="true"
-        android:layout_centerVertical="true"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:paddingTop="20dp"
-        android:paddingStart="22dp"
-        android:paddingEnd="22dp">
+        android:minHeight="130dp">
         <ImageView
-            android:id="@+id/title_image_view"
+            android:id="@+id/left_image_view"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"/>
-        <TextView
-            android:id="@+id/title_text_view"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/white"
-            android:textSize="20sp"
-            android:textStyle="bold"/>
+            android:layout_alignParentBottom="true"
+            android:layout_alignParentStart="true"
+            android:importantForAccessibility="no" />
         <ImageView
-            android:id="@+id/description_image_view"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-        <TextView
-            android:id="@+id/description_view"
+            android:id="@+id/right_image_view"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/white"
-            style="@style/Body1"
-            android:lineSpacingExtra="3dp"
-            android:letterSpacing="0.015"
-            android:textAlignment="center"
+            android:layout_alignParentBottom="true"
+            android:layout_alignParentEnd="true"
+            android:importantForAccessibility="no" />
+        <LinearLayout
+            android:id="@+id/contentWrapper"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:orientation="vertical"
             android:gravity="center"
-            android:maxWidth="200dp"/>
-        <Button
-            android:id="@+id/button"
-            android:layout_width="wrap_content"
-            android:layout_height="42dp"
-            android:minWidth="110dp"
-            style="@style/HabiticaButton.Purple"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp"/>
-    </LinearLayout>
-    <ImageView
-        android:id="@+id/left_image_view"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_alignParentStart="true" />
-    <ImageView
-        android:id="@+id/right_image_view"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_alignParentEnd="true" />
-    <ImageButton
-        android:id="@+id/close_button"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:src="@drawable/ic_close_white_24dp"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentEnd="true"
-        android:visibility="gone"
-        style="@style/HabiticaButton.Borderless" />
+            android:paddingTop="21dp"
+            android:paddingBottom="14dp"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp">
+            <TextView
+                android:id="@+id/duration_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:fontFamily="@string/font_family_medium"
+                android:letterSpacing="0.15"
+                android:textAllCaps="true"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:visibility="gone" />
+            <ImageView
+                android:id="@+id/title_image_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/title_text_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+            <ImageView
+                android:id="@+id/description_image_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no" />
+            <TextView
+                android:id="@+id/description_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@string/font_family_medium"
+                android:gravity="center"
+                android:lineSpacingExtra="2sp"
+                android:maxWidth="220dp"
+                android:textAlignment="center"
+                android:textColor="@color/white"
+                android:textSize="13sp" />
+            <Button
+                android:id="@+id/button"
+                style="@style/HabiticaButton.Purple"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="110dp"
+                android:minHeight="32dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:textSize="15sp"
+                app:cornerRadius="16dp" />
+        </LinearLayout>
+        <ImageButton
+            android:id="@+id/close_button"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentEnd="true"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/circle_gray_700"
+            android:backgroundTint="@color/white"
+            android:contentDescription="@string/close"
+            android:padding="4dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_close_white_24dp"
+            android:visibility="gone" />
+    </RelativeLayout>
 </merge>

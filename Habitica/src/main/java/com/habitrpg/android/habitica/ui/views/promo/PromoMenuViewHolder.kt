@@ -7,6 +7,7 @@ class PromoMenuViewHolder(
     val promoView: PromoMenuView,
 ) : RecyclerView.ViewHolder(promoView) {
     fun bind(promo: HabiticaPromotion) {
+        promoView.reset()
         promo.configurePromoMenuView(promoView)
     }
 }

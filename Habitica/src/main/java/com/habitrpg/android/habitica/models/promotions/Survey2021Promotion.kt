@@ -42,8 +42,8 @@ class Survey2021Promotion :
     override fun configurePromoMenuView(view: PromoMenuView) {
         val context = view.context
         view.canClose = true
-        view.binding.closeButton.setColorFilter(ContextCompat.getColor(context, R.color.blue_100))
-        view.setBackgroundColor(ContextCompat.getColor(context, R.color.blue_1))
+        view.setSpacing(13, 1, 8)
+        view.setCardBackground(ContextCompat.getColor(context, R.color.blue_1))
         view.setTitleText(context.getString(R.string.survey_title))
         view.setSubtitleText(context.getString(R.string.survey_menu_description))
 
@@ -54,8 +54,9 @@ class Survey2021Promotion :
 
         view.binding.button.backgroundTintList =
             ContextCompat.getColorStateList(context, R.color.white)
+        view.binding.button.background.alpha = (0.3 * 255).toInt()
         view.binding.button.setText(R.string.go_to_survey)
-        view.binding.button.setTextColor(ContextCompat.getColor(context, R.color.blue_10))
+        view.binding.button.setTextColor(ContextCompat.getColor(context, R.color.white))
         view.binding.button.setOnClickListener {
             menuOnNavigation(context)
         }

@@ -1,14 +1,21 @@
 package com.habitrpg.android.habitica.ui.views.promo
 
 import android.content.Context
+import android.graphics.Outline
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.databinding.PromoMenuBinding
-import com.habitrpg.common.habitica.extensions.getThemeColor
+import com.habitrpg.common.habitica.extensions.dpToPx
 import com.habitrpg.common.habitica.extensions.layoutInflater
 
 class PromoMenuView
@@ -26,10 +33,56 @@ class PromoMenuView
         var binding: PromoMenuBinding = PromoMenuBinding.inflate(context.layoutInflater, this)
 
         init {
-            setBackgroundColor(context.getThemeColor(R.attr.colorWindowBackground))
-            clipToPadding = false
-            clipChildren = false
-            clipToOutline = false
+            setPadding(16.dpToPx(context), 3.dpToPx(context), 16.dpToPx(context), 14.dpToPx(context))
+            binding.card.outlineProvider =
+                object : ViewOutlineProvider() {
+                    override fun getOutline(
+                        view: View,
+                        outline: Outline,
+                    ) {
+                        outline.setRoundRect(0, 0, view.width, view.height, 20.dpToPx(view.context).toFloat())
+                    }
+                }
+            binding.card.clipToOutline = true
+            binding.closeButton.background.alpha = (0.3 * 255).toInt()
+        }
+
+        fun reset() {
+            canClose = false
+            binding.durationView.visibility = GONE
+            setTitleImage(null)
+            setTitleText(null)
+            setSpacing(21, 6, 12)
+            binding.descriptionView.setTextColor(ContextCompat.getColor(context, R.color.white))
+            binding.button.background.alpha = 255
+        }
+
+        fun setSpacing(
+            topPadding: Int,
+            textGap: Int,
+            buttonGap: Int,
+        ) {
+            binding.contentWrapper.updatePadding(top = topPadding.dpToPx(context))
+            for (view in listOf(binding.durationView, binding.titleImageView, binding.titleTextView)) {
+                view.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = textGap.dpToPx(context) }
+            }
+            binding.button.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = buttonGap.dpToPx(context) }
+        }
+
+        fun setCardBackground(color: Int) {
+            binding.card.setBackgroundColor(color)
+        }
+
+        fun setCardBackground(drawable: Drawable?) {
+            binding.card.background = drawable
+        }
+
+        fun setDuration(
+            duration: String?,
+            color: Int,
+        ) {
+            setText(binding.durationView, duration)
+            binding.durationView.setTextColor(color)
         }
 
         fun setTitleText(title: String?) {

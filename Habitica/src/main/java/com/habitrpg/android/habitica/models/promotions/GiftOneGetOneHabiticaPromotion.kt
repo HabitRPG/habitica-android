@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.ShapeDrawable
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.databinding.FragmentGemPurchaseBinding
@@ -14,7 +13,6 @@ import com.habitrpg.android.habitica.extensions.DateUtils
 import com.habitrpg.android.habitica.ui.fragments.PromoInfoFragment
 import com.habitrpg.android.habitica.ui.fragments.purchases.SubscriptionFragment
 import com.habitrpg.android.habitica.ui.views.promo.PromoMenuView
-import com.habitrpg.common.habitica.extensions.dpToPx
 import com.habitrpg.common.habitica.helpers.MainNavigationController
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -49,8 +47,8 @@ class GiftOneGetOneHabiticaPromotion(
 
     override fun configurePromoMenuView(view: PromoMenuView) {
         val context = view.context
-        view.binding.contentWrapper.setPadding(23.dpToPx(context), 0, 23.dpToPx(context), 0)
-        view.background = ContextCompat.getDrawable(context, R.drawable.g1g1_menu_background)
+        view.setSpacing(13, 1, 8)
+        view.setCardBackground(ContextCompat.getDrawable(context, R.drawable.g1g1_menu_background))
         view.setTitleText(context.getString(R.string.promo_g1g1_prompt))
         view.setSubtitleText(context.getString(R.string.promo_g1g1_description))
 
@@ -67,14 +65,6 @@ class GiftOneGetOneHabiticaPromotion(
         view.binding.button.setOnClickListener {
             menuOnNavigation(context)
         }
-
-        // min height, so larger font sizes can grow the card instead of clipping the button
-        view.layoutParams =
-            ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            )
-        view.minimumHeight = 130.dpToPx(context)
     }
 
     override fun menuOnNavigation(context: Context) {
