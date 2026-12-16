@@ -21,6 +21,7 @@ import com.habitrpg.android.habitica.helpers.ClientConfigKey
 import com.habitrpg.android.habitica.ui.fragments.BaseMainFragment
 import com.habitrpg.android.habitica.ui.views.HabiticaSnackbar
 import com.habitrpg.common.habitica.extensions.DataBindingUtils
+import com.habitrpg.common.habitica.helpers.AppTestingLevel
 import com.habitrpg.common.habitica.helpers.MainNavigationController
 import com.habitrpg.common.habitica.helpers.launchCatching
 import com.plattysoft.leonids.ParticleSystem
@@ -122,7 +123,11 @@ class SupportMainFragment : BaseMainFragment<FragmentSupportMainBinding>() {
         binding?.hallOfPatronsButton?.setOnClickListener { openWebsite(hallOfPatronsLink) }
         binding?.guidelinesButton?.setOnClickListener { MainNavigationController.navigate(R.id.guidelinesActivity) }
 
-        binding?.versionInfo?.text = getString(R.string.version_info, versionName, versionCode)
+        var versionText = getString(R.string.version_info, versionName, versionCode)
+        if (appConfigManager.testingLevel() != AppTestingLevel.PRODUCTION) {
+            versionText += " " + appConfigManager.testingLevel().name
+        }
+        binding?.versionInfo?.text = versionText
         binding?.versionInfo?.setOnClickListener { onVersionNumberTapped() }
 
         viewLifecycleOwner.lifecycleScope.launchCatching {
