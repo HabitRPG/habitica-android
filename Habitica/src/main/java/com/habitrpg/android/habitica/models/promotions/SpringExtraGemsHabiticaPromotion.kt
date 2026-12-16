@@ -15,6 +15,7 @@ class SpringExtraGemsHabiticaPromotion(
 ) : ExtraGemSalePromotion(startDate, endDate) {
     override val identifier = "spring_extra_gems"
     override val titleRes = R.drawable.spring_promo_title
+    override val durationTextColor = "#D5C8FF".toColorInt()
     override val customMenuIcon = R.drawable.menu_spring_sale
 
     override val gems4SparkleRes = R.drawable.spring_4_gems_sparkle

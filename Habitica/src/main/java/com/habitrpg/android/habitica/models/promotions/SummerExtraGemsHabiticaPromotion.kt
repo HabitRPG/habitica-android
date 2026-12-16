@@ -15,6 +15,7 @@ class SummerExtraGemsHabiticaPromotion(
 ) : ExtraGemSalePromotion(startDate, endDate) {
     override val identifier = "summer_extra_gems"
     override val titleRes = R.drawable.summer_promo_title
+    override val durationTextColor = "#8EEDF6".toColorInt()
     override val customMenuIcon = R.drawable.menu_summer_sale
 
     override val gems4SparkleRes = R.drawable.summer_4_gems_sparkle

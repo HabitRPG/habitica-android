@@ -45,13 +45,17 @@ abstract class ExtraGemSalePromotion(
 
     open val promoMenuLeftRes = R.drawable.gem_promo_menu_left
     open val promoMenuRightRes = R.drawable.gem_promo_menu_right
+    open val durationTextColor = "#FEDEAD".toColorInt()
 
     override fun configurePromoMenuView(view: PromoMenuView) {
         val context = view.context
         view.setCardBackground(backgroundColor(context))
+        val formatter = SimpleDateFormat("MMM d", Locale.getDefault())
+        view.setDuration(context.getString(R.string.ends_x, formatter.format(endDate)), durationTextColor)
         view.setTitleImage(ContextCompat.getDrawable(context, titleRes))
         view.setTitleText(null)
         view.setSubtitleText(context.getString(R.string.gem_promo_menu_description))
+        view.binding.descriptionView.setTextColor(ContextCompat.getColor(context, R.color.gray_700))
 
         view.setDecoration(
             ContextCompat.getDrawable(context, promoMenuLeftRes),

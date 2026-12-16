@@ -16,6 +16,7 @@ class WinterExtraGemsHabiticaPromotion(
 ) : ExtraGemSalePromotion(startDate, endDate) {
     override val identifier = "winter_extra_gems"
     override val titleRes = R.drawable.winter_promo_title
+    override val durationTextColor = "#77F4C7".toColorInt()
     override val customMenuIcon = R.drawable.menu_winter_sale
 
     override val gems4SparkleRes = R.drawable.winter_4_gems_sparkle

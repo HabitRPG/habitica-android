@@ -15,6 +15,7 @@ class SpookyExtraGemsHabiticaPromotion(
 ) : ExtraGemSalePromotion(startDate, endDate) {
     override val identifier = "spooky_extra_gems"
     override val titleRes = R.drawable.spooky_promo_title
+    override val durationTextColor = "#D5C8FF".toColorInt()
     override val customMenuIcon = R.drawable.menu_spooky_sale
 
     override val gems4SparkleRes = R.drawable.spooky_4_gems_sparkle
