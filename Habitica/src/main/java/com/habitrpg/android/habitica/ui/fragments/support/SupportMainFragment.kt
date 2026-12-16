@@ -48,7 +48,6 @@ class SupportMainFragment : BaseMainFragment<FragmentSupportMainBinding>() {
     private val hallOfPatronsLink = "https://habitica.com/hall/patrons"
     private val androidSourceCodeLink = "https://github.com/HabitRPG/habitrpg-android/"
     private val blueskyLink = "https://bsky.app/profile/habitica.com"
-    private val instagramLink = "https://instagram.com/habitica"
     private val googlePlayLink = "https://play.google.com/store/apps/details?id=com.habitrpg.android.habitica"
 
     private var versionNumberTappedCount = 0
@@ -146,7 +145,9 @@ class SupportMainFragment : BaseMainFragment<FragmentSupportMainBinding>() {
         binding?.sourceCodeLink?.setOnClickListener { openBrowserLink(androidSourceCodeLink) }
         binding?.sourceCodeButton?.setOnClickListener { openBrowserLink(androidSourceCodeLink) }
         binding?.blueskyButton?.setOnClickListener { openBrowserLink(blueskyLink) }
-        binding?.instagramButton?.setOnClickListener { openBrowserLink(instagramLink) }
+        binding?.instagramButton?.setOnClickListener {
+            openBrowserLink("https://instagram.com/${appConfigManager.value(ClientConfigKey.instagramUsername)}")
+        }
         binding?.privacyPolicyButton?.setOnClickListener { openWebsite(privacyPolicyLink) }
         binding?.termsButton?.setOnClickListener { openWebsite(termsLink) }
     }

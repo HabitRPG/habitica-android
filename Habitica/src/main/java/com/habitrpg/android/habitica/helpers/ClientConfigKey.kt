@@ -17,6 +17,7 @@ class ClientConfigKey<T> private constructor(
         val supportEmail = key("supportEmail", "admin@habitica.com")
         val feedbackURL = key("feedbackURL", "")
         val surveyURL = key("surveyURL", "")
+        val instagramUsername = key("instagramUsername", "habitica")
 
         val maxChatLength = key("maxChatLength", 3000L)
         val lastVersionNumber = key("lastVersionNumber", "")
