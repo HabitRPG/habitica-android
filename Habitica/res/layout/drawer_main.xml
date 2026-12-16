@@ -6,6 +6,8 @@
     android:layout_height="match_parent"
     android:background="?attr/menuHeaderBackground"
     android:orientation="vertical"
+    android:clickable="true"
+    android:focusable="true"
     tools:context="com.habitrpg.android.habitica.ui.fragments.NavigationDrawerFragment">
 
     <LinearLayout
