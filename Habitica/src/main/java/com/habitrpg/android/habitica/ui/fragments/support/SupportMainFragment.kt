@@ -44,6 +44,8 @@ class SupportMainFragment : BaseMainFragment<FragmentSupportMainBinding>() {
 
     private val privacyPolicyLink = "https://habitica.com/static/privacy"
     private val termsLink = "https://habitica.com/static/terms"
+    private val hallOfContributorsLink = "https://habitica.com/hall/contributors"
+    private val hallOfPatronsLink = "https://habitica.com/hall/patrons"
     private val androidSourceCodeLink = "https://github.com/HabitRPG/habitrpg-android/"
     private val blueskyLink = "https://bsky.app/profile/habitica.com"
     private val instagramLink = "https://instagram.com/habitica"
@@ -117,6 +119,8 @@ class SupportMainFragment : BaseMainFragment<FragmentSupportMainBinding>() {
         }
         binding?.websiteButton?.setOnClickListener { openWebsite() }
         binding?.googlePlayStoreButton?.setOnClickListener { openGooglePlay() }
+        binding?.hallOfContributorsButton?.setOnClickListener { openWebsite(hallOfContributorsLink) }
+        binding?.hallOfPatronsButton?.setOnClickListener { openWebsite(hallOfPatronsLink) }
         binding?.guidelinesButton?.setOnClickListener { MainNavigationController.navigate(R.id.guidelinesActivity) }
 
         binding?.versionInfo?.text = getString(R.string.version_info, versionName, versionCode)

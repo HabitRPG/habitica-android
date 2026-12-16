@@ -204,6 +204,26 @@
                 style="@style/SubHeader1"
                 />
             <TextView
+                android:id="@+id/hall_of_contributors_button"
+                android:layout_width="match_parent"
+                android:layout_height="43dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:text="@string/hall_of_contributors"
+                android:textColor="@color/brand_button"
+                style="@style/SubHeader1"
+                />
+            <TextView
+                android:id="@+id/hall_of_patrons_button"
+                android:layout_width="match_parent"
+                android:layout_height="43dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:text="@string/hall_of_patrons"
+                android:textColor="@color/brand_button"
+                style="@style/SubHeader1"
+                />
+            <TextView
                 android:id="@+id/guidelines_button"
                 android:layout_width="match_parent"
                 android:layout_height="43dp"
