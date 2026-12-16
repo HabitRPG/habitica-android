@@ -8,6 +8,7 @@
     android:orientation="vertical"
     android:clickable="true"
     android:focusable="true"
+    android:importantForAccessibility="no"
     tools:context="com.habitrpg.android.habitica.ui.fragments.NavigationDrawerFragment">
 
     <LinearLayout
