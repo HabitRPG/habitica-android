@@ -158,14 +158,15 @@ class SupportMainFragment : BaseMainFragment<FragmentSupportMainBinding>() {
     private fun openWebsite(url: String = getString(R.string.base_url)) {
         val context = context ?: return
         val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+        val browserIntent = Intent(Intent.ACTION_VIEW, "https://".toUri())
         val defaultBrowser =
             context.packageManager
-                .resolveActivity(Intent(Intent.ACTION_VIEW, "https://".toUri()), PackageManager.MATCH_DEFAULT_ONLY)
+                .resolveActivity(browserIntent, PackageManager.MATCH_DEFAULT_ONLY)
                 ?.activityInfo
                 ?.packageName
         val browsers =
             context.packageManager
-                .queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                .queryIntentActivities(browserIntent, PackageManager.MATCH_DEFAULT_ONLY)
                 .map { it.activityInfo.packageName }
                 .filter { it != context.packageName }
         intent.setPackage(browsers.firstOrNull { it == defaultBrowser } ?: browsers.firstOrNull())
