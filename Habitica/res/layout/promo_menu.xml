@@ -78,7 +78,7 @@
                 android:maxWidth="220dp"
                 android:textAlignment="center"
                 android:textColor="@color/white"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
             <Button
                 android:id="@+id/button"
                 style="@style/HabiticaButton.Purple"

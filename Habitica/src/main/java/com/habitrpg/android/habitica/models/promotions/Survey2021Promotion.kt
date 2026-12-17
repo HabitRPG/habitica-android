@@ -46,6 +46,7 @@ class Survey2021Promotion :
         view.setCardBackground(ContextCompat.getColor(context, R.color.blue_1))
         view.setTitleText(context.getString(R.string.survey_title))
         view.setSubtitleText(context.getString(R.string.survey_menu_description))
+        view.binding.descriptionView.textSize = 12f
 
         view.setDecoration(
             ContextCompat.getDrawable(context, R.drawable.survey_art_left),

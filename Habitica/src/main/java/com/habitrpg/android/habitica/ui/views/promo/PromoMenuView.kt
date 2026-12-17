@@ -54,6 +54,7 @@ class PromoMenuView
             setTitleText(null)
             setSpacing(21, 6, 12)
             binding.descriptionView.setTextColor(ContextCompat.getColor(context, R.color.white))
+            binding.descriptionView.textSize = 14f
             binding.button.background.alpha = 255
         }
 
