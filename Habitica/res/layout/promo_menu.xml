@@ -32,8 +32,8 @@
             android:layout_centerInParent="true"
             android:orientation="vertical"
             android:gravity="center"
-            android:paddingTop="21dp"
-            android:paddingBottom="14dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="12dp"
             android:paddingStart="22dp"
             android:paddingEnd="22dp">
             <TextView

@@ -42,7 +42,7 @@ class Survey2021Promotion :
     override fun configurePromoMenuView(view: PromoMenuView) {
         val context = view.context
         view.canClose = true
-        view.setSpacing(13, 1, 8)
+        view.setSpacing(13, 1, 8, 14)
         view.setCardBackground(ContextCompat.getColor(context, R.color.blue_1))
         view.setTitleText(context.getString(R.string.survey_title))
         view.setSubtitleText(context.getString(R.string.survey_menu_description))

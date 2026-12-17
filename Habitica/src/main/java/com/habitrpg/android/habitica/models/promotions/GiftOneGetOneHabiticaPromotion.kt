@@ -47,7 +47,7 @@ class GiftOneGetOneHabiticaPromotion(
 
     override fun configurePromoMenuView(view: PromoMenuView) {
         val context = view.context
-        view.setSpacing(13, 1, 8)
+        view.setSpacing(13, 1, 8, 14)
         view.setCardBackground(ContextCompat.getDrawable(context, R.drawable.g1g1_menu_background))
         view.setTitleText(context.getString(R.string.promo_g1g1_prompt))
         view.setSubtitleText(context.getString(R.string.promo_g1g1_description))

@@ -52,7 +52,7 @@ class PromoMenuView
             binding.durationView.visibility = GONE
             setTitleImage(null)
             setTitleText(null)
-            setSpacing(21, 6, 12)
+            setSpacing(18, 6, 12, 12)
             binding.descriptionView.setTextColor(ContextCompat.getColor(context, R.color.white))
             binding.descriptionView.textSize = 14f
             binding.button.background.alpha = 255
@@ -62,8 +62,9 @@ class PromoMenuView
             topPadding: Int,
             textGap: Int,
             buttonGap: Int,
+            bottomPadding: Int,
         ) {
-            binding.contentWrapper.updatePadding(top = topPadding.dpToPx(context))
+            binding.contentWrapper.updatePadding(top = topPadding.dpToPx(context), bottom = bottomPadding.dpToPx(context))
             for (view in listOf(binding.durationView, binding.titleImageView, binding.titleTextView)) {
                 view.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = textGap.dpToPx(context) }
             }
