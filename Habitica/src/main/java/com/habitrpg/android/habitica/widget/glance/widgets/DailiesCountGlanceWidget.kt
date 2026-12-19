@@ -40,16 +40,16 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.widget.glance.actions.openAppAction
+import com.habitrpg.android.habitica.widget.glance.components.LoggedOutContent
 import com.habitrpg.android.habitica.widget.glance.components.SegmentedProgressBar
-import com.habitrpg.android.habitica.widget.glance.components.SignedOutContent
 import com.habitrpg.android.habitica.widget.glance.components.WidgetLoadingContent
 import com.habitrpg.android.habitica.widget.glance.components.pluralRes
 import com.habitrpg.android.habitica.widget.glance.components.stringRes
-import com.habitrpg.android.habitica.widget.glance.data.DailyCountWidgetState
+import com.habitrpg.android.habitica.widget.glance.data.DailiesCountWidgetState
 import com.habitrpg.android.habitica.widget.glance.data.WidgetAuth
-import com.habitrpg.android.habitica.widget.glance.data.WidgetSnapshotStore
-import com.habitrpg.android.habitica.widget.glance.data.hydrateSnapshot
-import com.habitrpg.android.habitica.widget.glance.data.loadDailyCountStateOrNull
+import com.habitrpg.android.habitica.widget.glance.data.WidgetStateStore
+import com.habitrpg.android.habitica.widget.glance.data.loadDailiesCountStateOrNull
+import com.habitrpg.android.habitica.widget.glance.data.loadWidgetState
 import com.habitrpg.android.habitica.widget.glance.theme.HabiticaWidgetTheme
 import com.habitrpg.android.habitica.widget.glance.theme.WidgetBarColors
 
@@ -71,9 +71,9 @@ class DailiesCountGlanceWidget : GlanceAppWidget() {
     ) {
         val initial =
             if (WidgetAuth.isLoggedIn(context)) {
-                hydrateSnapshot(context, id, WidgetSnapshotStore.dailyCountKey) {
-                    loadDailyCountStateOrNull(context)?.let { WidgetSnapshotStore.encodeDailyCount(it) }
-                }?.let { WidgetSnapshotStore.decodeDailyCount(it) }
+                loadWidgetState(context, id, WidgetStateStore.dailiesCountKey) {
+                    loadDailiesCountStateOrNull(context)?.let { WidgetStateStore.encodeDailiesCount(it) }
+                }?.let { WidgetStateStore.decodeDailiesCount(it) }
             } else {
                 null
             }
@@ -81,13 +81,13 @@ class DailiesCountGlanceWidget : GlanceAppWidget() {
             val loggedIn = WidgetAuth.isLoggedIn(context)
             val state =
                 if (loggedIn) {
-                    WidgetSnapshotStore.dailyCountFrom(currentState()) ?: initial
+                    WidgetStateStore.dailiesCountFrom(currentState()) ?: initial
                 } else {
                     null
                 }
             HabiticaWidgetTheme {
                 when {
-                    !loggedIn -> SignedOutContent()
+                    !loggedIn -> LoggedOutContent()
                     state == null -> WidgetLoadingContent()
                     else -> DailiesCountTile(state)
                 }
@@ -98,7 +98,7 @@ class DailiesCountGlanceWidget : GlanceAppWidget() {
 
 private val MaterialYouEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-internal data class DailiesTilePalette(
+internal data class DailiesTileColors(
     val tileBackground: ColorProvider,
     val primaryText: ColorProvider,
     val secondaryText: ColorProvider,
@@ -108,9 +108,9 @@ internal data class DailiesTilePalette(
 )
 
 @Composable
-private fun rememberPalette(): DailiesTilePalette =
+private fun dailiesTileColors(): DailiesTileColors =
     if (MaterialYouEnabled) {
-        DailiesTilePalette(
+        DailiesTileColors(
             tileBackground = GlanceTheme.colors.widgetBackground,
             primaryText = GlanceTheme.colors.onSurface,
             secondaryText = GlanceTheme.colors.onSurfaceVariant,
@@ -119,7 +119,7 @@ private fun rememberPalette(): DailiesTilePalette =
             trackColor = GlanceTheme.colors.outline,
         )
     } else {
-        DailiesTilePalette(
+        DailiesTileColors(
             tileBackground = ColorProvider(R.color.widget_bg),
             primaryText = ColorProvider(R.color.widget_text),
             secondaryText = ColorProvider(R.color.widget_text_secondary),
@@ -138,8 +138,8 @@ private fun progressColor(progress: Float): Color =
     }
 
 @Composable
-private fun DailiesCountTile(state: DailyCountWidgetState) {
-    val palette = rememberPalette()
+private fun DailiesCountTile(state: DailiesCountWidgetState) {
+    val colors = dailiesTileColors()
     val size = LocalSize.current
     val tileInnerPadding = 14.dp
     val barAvailableWidth = (size.width - tileInnerPadding * 2).coerceAtLeast(40.dp)
@@ -149,20 +149,20 @@ private fun DailiesCountTile(state: DailyCountWidgetState) {
             GlanceModifier
                 .fillMaxSize()
                 .cornerRadius(20.dp)
-                .background(palette.tileBackground),
+                .background(colors.tileBackground),
     ) {
         val isAllDone = state.totalDue > 0 && state.completed == state.totalDue
         when {
-            state.needsCron -> StartDayContent(palette, tileInnerPadding)
-            isAllDone -> AllDoneContent(state.totalDue, palette, barAvailableWidth, tileInnerPadding)
-            else -> InProgressContent(state, palette, barAvailableWidth, tileInnerPadding)
+            state.needsCron -> StartDayContent(colors, tileInnerPadding)
+            isAllDone -> AllDoneContent(state.totalDue, colors, barAvailableWidth, tileInnerPadding)
+            else -> InProgressContent(state, colors, barAvailableWidth, tileInnerPadding)
         }
     }
 }
 
 @Composable
 private fun StartDayContent(
-    palette: DailiesTilePalette,
+    colors: DailiesTileColors,
     innerPadding: Dp,
 ) {
     Column(
@@ -178,14 +178,14 @@ private fun StartDayContent(
             provider = ImageProvider(R.drawable.widget_start_day),
             contentDescription = stringRes(R.string.widget_start_day),
             modifier = GlanceModifier.size(36.dp),
-            colorFilter = palette.iconTint?.let { ColorFilter.tint(it) },
+            colorFilter = colors.iconTint?.let { ColorFilter.tint(it) },
         )
         Spacer(GlanceModifier.height(8.dp))
         Text(
             text = stringRes(R.string.widget_start_day),
             style =
                 TextStyle(
-                    color = palette.primaryText,
+                    color = colors.primaryText,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center,
@@ -196,8 +196,8 @@ private fun StartDayContent(
 
 @Composable
 private fun InProgressContent(
-    state: DailyCountWidgetState,
-    palette: DailiesTilePalette,
+    state: DailiesCountWidgetState,
+    colors: DailiesTileColors,
     barAvailableWidth: Dp,
     innerPadding: Dp,
 ) {
@@ -211,7 +211,7 @@ private fun InProgressContent(
         progress = progress,
         progressColor = progressColor(progress),
         showSparkles = false,
-        palette = palette,
+        colors = colors,
         barAvailableWidth = barAvailableWidth,
         innerPadding = innerPadding,
         onClick = openAppAction("habitica://user/tasks/daily"),
@@ -221,7 +221,7 @@ private fun InProgressContent(
 @Composable
 private fun AllDoneContent(
     totalCount: Int,
-    palette: DailiesTilePalette,
+    colors: DailiesTileColors,
     barAvailableWidth: Dp,
     innerPadding: Dp,
 ) {
@@ -232,7 +232,7 @@ private fun AllDoneContent(
         progress = 1f,
         progressColor = WidgetBarColors.purple,
         showSparkles = true,
-        palette = palette,
+        colors = colors,
         barAvailableWidth = barAvailableWidth,
         innerPadding = innerPadding,
         onClick = openAppAction("habitica://user/tasks/daily"),
@@ -247,7 +247,7 @@ private fun GaugeBody(
     progress: Float,
     progressColor: Color,
     showSparkles: Boolean,
-    palette: DailiesTilePalette,
+    colors: DailiesTileColors,
     barAvailableWidth: Dp,
     innerPadding: Dp,
     onClick: androidx.glance.action.Action,
@@ -272,7 +272,7 @@ private fun GaugeBody(
                     text = topNumber,
                     style =
                         TextStyle(
-                            color = palette.accentNumber,
+                            color = colors.accentNumber,
                             fontSize = 64.sp,
                             fontWeight = FontWeight.Medium,
                         ),
@@ -290,7 +290,7 @@ private fun GaugeBody(
                 text = topLabel,
                 style =
                     TextStyle(
-                        color = palette.primaryText,
+                        color = colors.primaryText,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Medium,
                     ),
@@ -300,7 +300,7 @@ private fun GaugeBody(
         SegmentedProgressBar(
             progress = progress,
             fillColor = ColorProvider(progressColor),
-            trackColor = palette.trackColor,
+            trackColor = colors.trackColor,
             availableWidth = barAvailableWidth - 8.dp,
             modifier = GlanceModifier.padding(horizontal = 4.dp),
         )
@@ -309,7 +309,7 @@ private fun GaugeBody(
             text = bottomCaption,
             style =
                 TextStyle(
-                    color = palette.secondaryText,
+                    color = colors.secondaryText,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                 ),

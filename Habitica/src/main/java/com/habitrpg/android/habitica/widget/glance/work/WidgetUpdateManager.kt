@@ -8,8 +8,9 @@ import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.habitrpg.android.habitica.widget.AvatarWidgetProvider
 import com.habitrpg.android.habitica.widget.glance.data.HabitButtonWidgetCache
-import com.habitrpg.android.habitica.widget.glance.data.WidgetSnapshotStore
-import com.habitrpg.android.habitica.widget.glance.data.loadDailyCountStateOrNull
+import com.habitrpg.android.habitica.widget.glance.data.WidgetAuth
+import com.habitrpg.android.habitica.widget.glance.data.WidgetStateStore
+import com.habitrpg.android.habitica.widget.glance.data.loadDailiesCountStateOrNull
 import com.habitrpg.android.habitica.widget.glance.data.loadStatsStateOrNull
 import com.habitrpg.android.habitica.widget.glance.data.loadTaskListStateOrNull
 import com.habitrpg.android.habitica.widget.glance.data.widgetEntryPoint
@@ -19,26 +20,80 @@ import com.habitrpg.android.habitica.widget.glance.widgets.DailiesCountGlanceWid
 import com.habitrpg.android.habitica.widget.glance.widgets.DailyTaskListGlanceWidget
 import com.habitrpg.android.habitica.widget.glance.widgets.HabitButtonGlanceWidget
 import com.habitrpg.android.habitica.widget.glance.widgets.TodoTaskListGlanceWidget
+import com.habitrpg.common.habitica.helpers.ExceptionHandler
 import com.habitrpg.shared.habitica.models.tasks.TaskType
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-object WidgetSnapshotPublisher {
-    suspend fun publishAll(context: Context) {
-        publishStats(context)
-        publishTaskLists(context)
-        publishDailyCount(context)
-        publishHabitButtons(context)
+object WidgetUpdateManager {
+    private const val DEBOUNCE_MS = 250L
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var job: Job? = null
+
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    fun start(context: Context) {
+        if (job?.isActive == true) return
+        val appContext = context.applicationContext
+        job =
+            scope.launch(ExceptionHandler.coroutine()) {
+                val entry = widgetEntryPoint(appContext)
+                entry
+                    .userRepository()
+                    .getUser()
+                    .flatMapLatest { user ->
+                        if (user == null) {
+                            flowOf(Unit)
+                        } else {
+                            val repo = entry.taskRepository()
+                            val flows =
+                                listOf(
+                                    repo.getTasks(TaskType.DAILY, user.id, emptyArray()),
+                                    repo.getTasks(TaskType.TODO, user.id, emptyArray()),
+                                    repo.getTasks(TaskType.HABIT, user.id, emptyArray()),
+                                )
+                            combine(flows) { Unit }
+                        }
+                    }.debounce(DEBOUNCE_MS)
+                    .collectLatest {
+                        if (WidgetAuth.isLoggedIn(appContext)) {
+                            runCatching { updateWidgets(appContext) }
+                        }
+                    }
+            }
+    }
+
+    fun stop() {
+        job?.cancel()
+        job = null
+    }
+
+    suspend fun updateWidgets(context: Context) {
+        updateStats(context)
+        updateTaskLists(context)
+        updateDailiesCount(context)
+        updateHabitButtons(context)
         AvatarWidgetProvider.renderAll(context)
     }
 
-    suspend fun publishHabitButtons(context: Context) {
+    suspend fun updateHabitButtons(context: Context) {
         val widget = HabitButtonGlanceWidget()
         val manager = GlanceAppWidgetManager(context)
         val entry = widgetEntryPoint(context)
-        val config = WidgetSnapshotStore.configFingerprint(context)
+        val config = WidgetStateStore.renderConfig(context)
         manager.getGlanceIds(widget.javaClass).forEach { id ->
             val taskId =
                 getAppWidgetState(context, PreferencesGlanceStateDefinition, id)[HabitButtonWidgetCache.KEY_TASK_ID]
@@ -64,8 +119,8 @@ object WidgetSnapshotPublisher {
                         prefs[HabitButtonWidgetCache.KEY_DOWN] = down
                         changed = true
                     }
-                    if (prefs[WidgetSnapshotStore.configKey] != config) {
-                        prefs[WidgetSnapshotStore.configKey] = config
+                    if (prefs[WidgetStateStore.renderConfigKey] != config) {
+                        prefs[WidgetStateStore.renderConfigKey] = config
                         changed = true
                     }
                 }
@@ -74,52 +129,52 @@ object WidgetSnapshotPublisher {
         }
     }
 
-    suspend fun publishStats(context: Context) {
+    suspend fun updateStats(context: Context) {
         val state = loadStatsStateOrNull(context) ?: return
         commit(
             context,
             AvatarStatsGlanceWidget(),
-            WidgetSnapshotStore.statsKey,
-            WidgetSnapshotStore.encodeStats(state),
+            WidgetStateStore.statsKey,
+            WidgetStateStore.encodeStats(state),
         )
     }
 
-    suspend fun publishTaskLists(context: Context) {
+    suspend fun updateTaskLists(context: Context) {
         loadTaskListStateOrNull(context, TaskType.DAILY)?.let {
             commit(
                 context,
                 DailyTaskListGlanceWidget(),
-                WidgetSnapshotStore.taskListKey,
-                WidgetSnapshotStore.encodeTaskList(it),
+                WidgetStateStore.taskListKey,
+                WidgetStateStore.encodeTaskList(it),
             )
         }
         loadTaskListStateOrNull(context, TaskType.TODO)?.let {
             commit(
                 context,
                 TodoTaskListGlanceWidget(),
-                WidgetSnapshotStore.taskListKey,
-                WidgetSnapshotStore.encodeTaskList(it),
+                WidgetStateStore.taskListKey,
+                WidgetStateStore.encodeTaskList(it),
             )
         }
     }
 
-    suspend fun publishDailyCount(context: Context) {
-        val state = loadDailyCountStateOrNull(context) ?: return
+    suspend fun updateDailiesCount(context: Context) {
+        val state = loadDailiesCountStateOrNull(context) ?: return
         commit(
             context,
             DailiesCountGlanceWidget(),
-            WidgetSnapshotStore.dailyCountKey,
-            WidgetSnapshotStore.encodeDailyCount(state),
+            WidgetStateStore.dailiesCountKey,
+            WidgetStateStore.encodeDailiesCount(state),
         )
     }
 
-    suspend fun optimisticComplete(
+    suspend fun markTaskCompleted(
         context: Context,
         taskId: String,
     ) {
         val wasDaily = removeFromList(context, DailyTaskListGlanceWidget(), taskId)
         removeFromList(context, TodoTaskListGlanceWidget(), taskId)
-        if (wasDaily) bumpDailyCount(context)
+        if (wasDaily) incrementDailiesCompleted(context)
     }
 
     private suspend fun commit(
@@ -129,7 +184,7 @@ object WidgetSnapshotPublisher {
         json: String,
     ) {
         val manager = GlanceAppWidgetManager(context)
-        val config = WidgetSnapshotStore.configFingerprint(context)
+        val config = WidgetStateStore.renderConfig(context)
         manager.getGlanceIds(widget.javaClass).forEach { id ->
             withContext(NonCancellable) {
                 var changed = false
@@ -138,8 +193,8 @@ object WidgetSnapshotPublisher {
                         prefs[key] = json
                         changed = true
                     }
-                    if (prefs[WidgetSnapshotStore.configKey] != config) {
-                        prefs[WidgetSnapshotStore.configKey] = config
+                    if (prefs[WidgetStateStore.renderConfigKey] != config) {
+                        prefs[WidgetStateStore.renderConfigKey] = config
                         changed = true
                     }
                 }
@@ -159,10 +214,10 @@ object WidgetSnapshotPublisher {
             withContext(NonCancellable) {
                 var changed = false
                 WidgetStateWriter.edit(context, id) { prefs ->
-                    val current = WidgetSnapshotStore.taskListFrom(prefs) ?: return@edit
+                    val current = WidgetStateStore.taskListFrom(prefs) ?: return@edit
                     if (current.tasks.any { it.id == taskId }) {
                         val next = current.copy(tasks = current.tasks.filterNot { it.id == taskId })
-                        prefs[WidgetSnapshotStore.taskListKey] = WidgetSnapshotStore.encodeTaskList(next)
+                        prefs[WidgetStateStore.taskListKey] = WidgetStateStore.encodeTaskList(next)
                         changed = true
                     }
                 }
@@ -175,18 +230,18 @@ object WidgetSnapshotPublisher {
         return removedAny
     }
 
-    private suspend fun bumpDailyCount(context: Context) {
+    private suspend fun incrementDailiesCompleted(context: Context) {
         val widget = DailiesCountGlanceWidget()
         val manager = GlanceAppWidgetManager(context)
         manager.getGlanceIds(widget.javaClass).forEach { id ->
             withContext(NonCancellable) {
                 var changed = false
                 WidgetStateWriter.edit(context, id) { prefs ->
-                    val current = WidgetSnapshotStore.dailyCountFrom(prefs) ?: return@edit
+                    val current = WidgetStateStore.dailiesCountFrom(prefs) ?: return@edit
                     val nextCompleted = (current.completed + 1).coerceAtMost(current.totalDue)
                     if (nextCompleted != current.completed) {
-                        prefs[WidgetSnapshotStore.dailyCountKey] =
-                            WidgetSnapshotStore.encodeDailyCount(current.copy(completed = nextCompleted))
+                        prefs[WidgetStateStore.dailiesCountKey] =
+                            WidgetStateStore.encodeDailiesCount(current.copy(completed = nextCompleted))
                         changed = true
                     }
                 }

@@ -55,8 +55,9 @@ import com.habitrpg.android.habitica.R
 import com.habitrpg.android.habitica.data.TaskRepository
 import com.habitrpg.android.habitica.models.tasks.Task
 import com.habitrpg.android.habitica.widget.glance.data.HabitButtonWidgetCache
-import com.habitrpg.android.habitica.widget.glance.theme.colorForHabitValueLight
-import com.habitrpg.android.habitica.widget.glance.theme.colorForHabitValueMedium
+import com.habitrpg.android.habitica.widget.glance.theme.colorForTaskValueDark
+import com.habitrpg.android.habitica.widget.glance.theme.colorForTaskValueLight
+import com.habitrpg.android.habitica.widget.glance.theme.colorForTaskValueMedium
 import com.habitrpg.android.habitica.widget.glance.widgets.HabitButtonGlanceWidget
 import com.habitrpg.android.habitica.widget.glance.work.HabitButtonRefreshWorker
 import com.habitrpg.shared.habitica.models.tasks.TaskType
@@ -224,8 +225,9 @@ private fun HabitRow(
     habit: Task,
     onClick: () -> Unit,
 ) {
-    val barColor = colorForHabitValueLight(habit.value)
-    val circleColor = colorForHabitValueMedium(habit.value)
+    val barColor = colorForTaskValueLight(habit.value)
+    val downBarColor = colorForTaskValueMedium(habit.value)
+    val iconColor = colorForTaskValueDark(habit.value)
     Row(
         modifier =
             Modifier
@@ -240,7 +242,8 @@ private fun HabitRow(
             showUp = habit.up == true,
             showDown = habit.down == true,
             barColor = barColor,
-            circleColor = circleColor,
+            downBarColor = downBarColor,
+            iconColor = iconColor,
         )
         Spacer(Modifier.width(12.dp))
         Text(
@@ -258,7 +261,8 @@ private fun DirectionsPreview(
     showUp: Boolean,
     showDown: Boolean,
     barColor: Color,
-    circleColor: Color,
+    downBarColor: Color,
+    iconColor: Color,
 ) {
     Row(
         modifier =
@@ -267,28 +271,35 @@ private fun DirectionsPreview(
                 .background(barColor),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showDown) DirectionGlyph(label = "−", circleColor = circleColor)
-        if (showUp) DirectionGlyph(label = "+", circleColor = circleColor)
+        if (showUp) DirectionIcon(label = "+", iconColor = iconColor)
+        if (showDown) {
+            DirectionIcon(
+                label = "−",
+                iconColor = iconColor,
+                modifier = if (showUp) Modifier.background(downBarColor) else Modifier,
+            )
+        }
     }
 }
 
 @Composable
-private fun DirectionGlyph(
+private fun DirectionIcon(
     label: String,
-    circleColor: Color,
+    iconColor: Color,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier =
-            Modifier
+            modifier
                 .padding(6.dp)
                 .size(28.dp)
                 .clip(CircleShape)
-                .background(circleColor),
+                .background(Color.White.copy(alpha = 0.25f)),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
-            color = Color.White,
+            color = iconColor,
             style = MaterialTheme.typography.titleMedium,
         )
     }

@@ -35,7 +35,8 @@ fun HabitButtonBar(
     showUp: Boolean,
     showDown: Boolean,
     barColor: Color,
-    circleColor: Color,
+    downBarColor: Color,
+    iconColor: Color,
     isTall: Boolean,
     onUpClick: Action,
     onDownClick: Action,
@@ -52,7 +53,8 @@ fun HabitButtonBar(
         when {
             showUp && showDown && isTall -> {
                 StackedDirections(
-                    circleColor = circleColor,
+                    downBarColor = downBarColor,
+                    iconColor = iconColor,
                     onUpClick = onUpClick,
                     onDownClick = onDownClick,
                 )
@@ -60,7 +62,8 @@ fun HabitButtonBar(
 
             showUp && showDown -> {
                 SplitDirections(
-                    circleColor = circleColor,
+                    downBarColor = downBarColor,
+                    iconColor = iconColor,
                     onUpClick = onUpClick,
                     onDownClick = onDownClick,
                 )
@@ -68,18 +71,18 @@ fun HabitButtonBar(
 
             showUp -> {
                 SingleDirection(
-                    glyphRes = R.drawable.habit_plus,
+                    iconRes = R.drawable.habit_plus,
                     description = scoreUpCd(),
-                    circleColor = circleColor,
+                    iconColor = iconColor,
                     onClick = onUpClick,
                 )
             }
 
             showDown -> {
                 SingleDirection(
-                    glyphRes = R.drawable.habit_minus,
+                    iconRes = R.drawable.habit_minus,
                     description = scoreDownCd(),
-                    circleColor = circleColor,
+                    iconColor = iconColor,
                     onClick = onDownClick,
                 )
             }
@@ -89,63 +92,72 @@ fun HabitButtonBar(
 
 @Composable
 private fun SplitDirections(
-    circleColor: Color,
+    downBarColor: Color,
+    iconColor: Color,
     onUpClick: Action,
     onDownClick: Action,
 ) {
     Row(modifier = GlanceModifier.fillMaxSize()) {
         DirectionRegion(
-            glyphRes = R.drawable.habit_plus,
+            iconRes = R.drawable.habit_plus,
             description = scoreUpCd(),
-            circleColor = circleColor,
+            iconColor = iconColor,
             onClick = onUpClick,
             modifier = GlanceModifier.defaultWeight().fillMaxHeight(),
         )
         DirectionRegion(
-            glyphRes = R.drawable.habit_minus,
+            iconRes = R.drawable.habit_minus,
             description = scoreDownCd(),
-            circleColor = circleColor,
+            iconColor = iconColor,
             onClick = onDownClick,
-            modifier = GlanceModifier.defaultWeight().fillMaxHeight(),
+            modifier =
+                GlanceModifier
+                    .defaultWeight()
+                    .fillMaxHeight()
+                    .background(
+                        ImageProvider(R.drawable.widget_habit_bar_top_right),
+                        colorFilter = ColorFilter.tint(ColorProvider(downBarColor)),
+                    ),
         )
     }
 }
 
 @Composable
 private fun StackedDirections(
-    circleColor: Color,
+    downBarColor: Color,
+    iconColor: Color,
     onUpClick: Action,
     onDownClick: Action,
 ) {
     Column(modifier = GlanceModifier.fillMaxSize()) {
         DirectionRegion(
-            glyphRes = R.drawable.habit_plus,
+            iconRes = R.drawable.habit_plus,
             description = scoreUpCd(),
-            circleColor = circleColor,
+            iconColor = iconColor,
             onClick = onUpClick,
             modifier = GlanceModifier.defaultWeight().fillMaxWidth(),
         )
         DirectionRegion(
-            glyphRes = R.drawable.habit_minus,
+            iconRes = R.drawable.habit_minus,
             description = scoreDownCd(),
-            circleColor = circleColor,
+            iconColor = iconColor,
             onClick = onDownClick,
-            modifier = GlanceModifier.defaultWeight().fillMaxWidth(),
+            modifier = GlanceModifier.defaultWeight().fillMaxWidth().background(ColorProvider(downBarColor)),
         )
     }
 }
 
 @Composable
 private fun SingleDirection(
-    glyphRes: Int,
+    iconRes: Int,
     description: String,
-    circleColor: Color,
+    iconColor: Color,
     onClick: Action,
 ) {
     DirectionRegion(
-        glyphRes = glyphRes,
+        iconRes = iconRes,
         description = description,
-        circleColor = circleColor,
+        iconColor = iconColor,
         onClick = onClick,
         modifier = GlanceModifier.fillMaxSize(),
     )
@@ -153,13 +165,13 @@ private fun SingleDirection(
 
 @Composable
 private fun DirectionRegion(
-    glyphRes: Int,
+    iconRes: Int,
     description: String,
-    circleColor: Color,
+    iconColor: Color,
     onClick: Action,
     modifier: GlanceModifier,
     circleSize: Dp = 32.dp,
-    glyphSize: Dp = 16.dp,
+    iconSize: Dp = 16.dp,
 ) {
     Box(
         modifier = modifier.clickable(onClick = onClick),
@@ -170,14 +182,14 @@ private fun DirectionRegion(
                 GlanceModifier
                     .size(circleSize)
                     .cornerRadius(circleSize / 2)
-                    .background(ColorProvider(circleColor)),
+                    .background(ColorProvider(Color.White.copy(alpha = 0.25f))),
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                provider = ImageProvider(glyphRes),
+                provider = ImageProvider(iconRes),
                 contentDescription = description,
-                modifier = GlanceModifier.size(glyphSize),
-                colorFilter = ColorFilter.tint(ColorProvider(Color.White)),
+                modifier = GlanceModifier.size(iconSize),
+                colorFilter = ColorFilter.tint(ColorProvider(iconColor)),
             )
         }
     }

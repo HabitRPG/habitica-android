@@ -54,7 +54,7 @@ object WidgetColors {
     val separator = ColorProvider(R.color.widget_separator)
     val checklistBackground = ColorProvider(R.color.widget_checklist_bg)
     val checklistBackgroundDone = ColorProvider(R.color.widget_checklist_bg_done)
-    val checkboxFill = ColorProvider(R.color.widget_checkbox_fill)
+    val checkboxFill = ColorProvider(R.color.checkbox_fill)
     val levelChipBackground = ColorProvider(R.color.widget_level_chip_bg)
     val levelChipText = ColorProvider(R.color.widget_level_chip_text)
     val currencyChipBackground = ColorProvider(R.color.widget_currency_chip_bg)
@@ -75,18 +75,25 @@ object WidgetBarColors {
 object HabitButtonBarColors {
     val maroonLight = Color(0xFFDE3F3F)
     val maroonMedium = Color(0xFFC92B2B)
+    val maroonDark = Color(0xFF4C0001)
     val redLight = Color(0xFFFF6165)
     val redMedium = Color(0xFFF74E52)
+    val redDark = Color(0xFF6C0406)
     val orangeLight = Color(0xFFFF944C)
     val orangeMedium = Color(0xFFFA8537)
+    val orangeDark = Color(0xFF7F3300)
     val yellowLight = Color(0xFFFFBE5D)
-    val yellowMedium = Color(0xFFFFA624)
+    val yellowMedium = Color(0xFFFFB445)
+    val yellowDark = Color(0xFF794B00)
     val greenLight = Color(0xFF24CC8F)
     val greenMedium = Color(0xFF20B780)
+    val greenDark = Color(0xFF005737)
     val tealLight = Color(0xFF3BCAD7)
     val tealMedium = Color(0xFF34B5C1)
+    val tealDark = Color(0xFF005158)
     val blueLight = Color(0xFF50B5E9)
     val blueMedium = Color(0xFF46A7D9)
+    val blueDark = Color(0xFF033F5E)
 }
 
 fun colorForTaskValueLight(value: Double): Color =
@@ -100,18 +107,7 @@ fun colorForTaskValueLight(value: Double): Color =
         else -> HabitButtonBarColors.blueLight
     }
 
-fun colorForHabitValueLight(value: Double): Color =
-    when {
-        value < -20.0 -> HabitButtonBarColors.maroonLight
-        value < -10.0 -> HabitButtonBarColors.redLight
-        value < -1.0 -> HabitButtonBarColors.orangeLight
-        value < 1.0 -> HabitButtonBarColors.yellowLight
-        value < 5.0 -> HabitButtonBarColors.greenLight
-        value < 10.0 -> HabitButtonBarColors.tealLight
-        else -> HabitButtonBarColors.blueLight
-    }
-
-fun colorForHabitValueMedium(value: Double): Color =
+fun colorForTaskValueMedium(value: Double): Color =
     when {
         value < -20.0 -> HabitButtonBarColors.maroonMedium
         value < -10.0 -> HabitButtonBarColors.redMedium
@@ -120,4 +116,15 @@ fun colorForHabitValueMedium(value: Double): Color =
         value < 5.0 -> HabitButtonBarColors.greenMedium
         value < 10.0 -> HabitButtonBarColors.tealMedium
         else -> HabitButtonBarColors.blueMedium
+    }
+
+fun colorForTaskValueDark(value: Double): Color =
+    when {
+        value < -20.0 -> HabitButtonBarColors.maroonDark
+        value < -10.0 -> HabitButtonBarColors.redDark
+        value < -1.0 -> HabitButtonBarColors.orangeDark
+        value < 1.0 -> HabitButtonBarColors.yellowDark
+        value < 5.0 -> HabitButtonBarColors.greenDark
+        value < 10.0 -> HabitButtonBarColors.tealDark
+        else -> HabitButtonBarColors.blueDark
     }

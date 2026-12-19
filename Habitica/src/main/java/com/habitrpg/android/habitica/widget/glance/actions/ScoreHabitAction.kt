@@ -8,7 +8,7 @@ import com.habitrpg.android.habitica.widget.glance.data.HabitButtonWidgetCache
 import com.habitrpg.android.habitica.widget.glance.data.widgetEntryPoint
 import com.habitrpg.android.habitica.widget.glance.state.WidgetActionKeys
 import com.habitrpg.android.habitica.widget.glance.widgets.HabitButtonGlanceWidget
-import com.habitrpg.android.habitica.widget.glance.work.WidgetSnapshotPublisher
+import com.habitrpg.android.habitica.widget.glance.work.WidgetUpdateManager
 import com.habitrpg.shared.habitica.models.responses.TaskDirection
 import com.habitrpg.shared.habitica.models.responses.TaskScoringResult
 import kotlinx.coroutines.Dispatchers
@@ -46,8 +46,8 @@ class ScoreHabitAction : ActionCallback {
                 res
             }
 
-        showScoringToast(context, result)
+        showToastForTaskDirection(context, result)
         HabitButtonGlanceWidget().update(context, glanceId)
-        WidgetSnapshotPublisher.publishStats(context)
+        WidgetUpdateManager.updateStats(context)
     }
 }

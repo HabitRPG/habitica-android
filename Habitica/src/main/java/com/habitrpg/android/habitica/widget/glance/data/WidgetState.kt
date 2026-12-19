@@ -11,32 +11,38 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class StatsWidgetState(
     val hp: Float,
-    val maxHp: Float,
+    @SerialName("maxHp")
+    val maxHealth: Float,
     val exp: Float,
     val toNextLevel: Float,
     val mp: Float,
-    val maxMp: Float,
-    val level: Int,
+    @SerialName("maxMp")
+    val maxMP: Float,
+    @SerialName("level")
+    val lvl: Int,
     val goldText: String,
     val gemsText: String,
     val hourglassesText: String,
     val hourglassCount: Int,
     val showMp: Boolean,
-    val className: String? = null,
+    @SerialName("className")
+    val habitClass: String? = null,
     val avatarBitmapPath: String? = null,
-    val userId: String? = null,
+    @SerialName("userId")
+    val userID: String? = null,
 ) {
     val hpText: String get() = hp.toInt().toString()
-    val maxHpText: String get() = maxHp.toInt().toString()
+    val maxHealthText: String get() = maxHealth.toInt().toString()
     val expText: String get() = exp.toInt().toString()
     val toNextLevelText: String get() = toNextLevel.toInt().toString()
     val mpText: String get() = mp.toInt().toString()
-    val maxMpText: String get() = maxMp.toInt().toString()
+    val maxMPText: String get() = maxMP.toInt().toString()
 
     companion object {
         fun fromUser(
@@ -52,20 +58,20 @@ data class StatsWidgetState(
             val showMp = !classesDisabled && s.habitClass != null && (s.lvl ?: 0) >= 10
             return StatsWidgetState(
                 hp = (s.hp ?: 0.0).toFloat(),
-                maxHp = (s.maxHealth ?: 50).toFloat(),
+                maxHealth = (s.maxHealth ?: 50).toFloat(),
                 exp = (s.exp ?: 0.0).toFloat(),
                 toNextLevel = (s.toNextLevel ?: 50).toFloat(),
                 mp = (s.mp ?: 0.0).toFloat(),
-                maxMp = (s.maxMP ?: 50).toFloat(),
-                level = s.lvl ?: 0,
+                maxMP = (s.maxMP ?: 50).toFloat(),
+                lvl = s.lvl ?: 0,
                 goldText = NumberAbbreviator.abbreviate(context, gold, numberOfDecimals = 0, minForAbbrevation = 1000),
                 gemsText = NumberAbbreviator.abbreviate(context, gems.toDouble(), numberOfDecimals = 0, minForAbbrevation = 1000),
                 hourglassesText = hourglasses.toString(),
                 hourglassCount = hourglasses,
                 showMp = showMp,
-                className = if (classesDisabled) null else s.habitClass,
+                habitClass = if (classesDisabled) null else s.habitClass,
                 avatarBitmapPath = avatarBitmapPath,
-                userId = user.id,
+                userID = user.id,
             )
         }
     }
@@ -98,7 +104,7 @@ fun Task.toWidgetItem(): TaskWidgetItem {
 }
 
 @Serializable
-data class DailyCountWidgetState(
+data class DailiesCountWidgetState(
     val totalDue: Int,
     val completed: Int,
     val needsCron: Boolean,
@@ -173,7 +179,7 @@ suspend fun loadStatsStateOrNull(context: Context): StatsWidgetState? =
         }
     }
 
-suspend fun loadDailyCountStateOrNull(context: Context): DailyCountWidgetState? =
+suspend fun loadDailiesCountStateOrNull(context: Context): DailiesCountWidgetState? =
     withContext(Dispatchers.Main) {
         try {
             val entry = widgetEntryPoint(context)
@@ -194,7 +200,7 @@ suspend fun loadDailyCountStateOrNull(context: Context): DailyCountWidgetState? 
                             includedGroupIDs = mirroredGroupIds,
                         ).firstOrNull() ?: return@withContext null
                 ).filter { it.isDue == true }
-            DailyCountWidgetState(
+            DailiesCountWidgetState(
                 totalDue = due.size,
                 completed = due.count { it.completed(user.id) },
                 needsCron = computeNeedsCron(user),

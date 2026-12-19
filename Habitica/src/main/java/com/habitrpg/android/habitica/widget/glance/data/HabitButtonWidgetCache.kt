@@ -9,7 +9,7 @@ import androidx.glance.GlanceId
 import com.habitrpg.android.habitica.models.tasks.Task
 import com.habitrpg.android.habitica.widget.glance.state.WidgetStateWriter
 
-data class HabitButtonCachedTask(
+data class HabitButtonWidgetState(
     val taskId: String,
     val text: String,
     val value: Double,
@@ -24,9 +24,9 @@ object HabitButtonWidgetCache {
     val KEY_UP = booleanPreferencesKey("habit_up")
     val KEY_DOWN = booleanPreferencesKey("habit_down")
 
-    fun fromPrefs(prefs: Preferences): HabitButtonCachedTask? {
+    fun fromPrefs(prefs: Preferences): HabitButtonWidgetState? {
         val taskId = prefs[KEY_TASK_ID]?.takeIf { it.isNotEmpty() } ?: return null
-        return HabitButtonCachedTask(
+        return HabitButtonWidgetState(
             taskId = taskId,
             text = prefs[KEY_TEXT] ?: "",
             value = prefs[KEY_VALUE] ?: 0.0,

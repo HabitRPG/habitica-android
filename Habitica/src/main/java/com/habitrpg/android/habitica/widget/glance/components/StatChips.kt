@@ -27,7 +27,7 @@ import com.habitrpg.android.habitica.widget.glance.theme.WidgetColors
 @Composable
 fun LevelChip(
     level: Int,
-    className: String?,
+    habitClass: String?,
     showFullLabel: Boolean,
     modifier: GlanceModifier = GlanceModifier,
     backgroundColor: ColorProvider = WidgetColors.levelChipBackground,
@@ -35,7 +35,7 @@ fun LevelChip(
     horizontalPadding: Dp = 8.dp,
 ) {
     val classBitmap =
-        when (className) {
+        when (habitClass) {
             "warrior" -> runCatching { HabiticaIconsHelper.imageOfWarriorLightBg() }.getOrNull()
             "wizard" -> runCatching { HabiticaIconsHelper.imageOfMageLightBg() }.getOrNull()
             "healer" -> runCatching { HabiticaIconsHelper.imageOfHealerLightBg() }.getOrNull()

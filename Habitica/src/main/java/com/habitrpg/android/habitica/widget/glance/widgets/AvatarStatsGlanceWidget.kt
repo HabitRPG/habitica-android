@@ -39,8 +39,8 @@ import com.habitrpg.android.habitica.widget.glance.actions.openProfileAction
 import com.habitrpg.android.habitica.widget.glance.components.CurrencyChip
 import com.habitrpg.android.habitica.widget.glance.components.CurrencyChipItem
 import com.habitrpg.android.habitica.widget.glance.components.LevelChip
+import com.habitrpg.android.habitica.widget.glance.components.LoggedOutContent
 import com.habitrpg.android.habitica.widget.glance.components.MergedCurrencyChip
-import com.habitrpg.android.habitica.widget.glance.components.SignedOutContent
 import com.habitrpg.android.habitica.widget.glance.components.StatRow
 import com.habitrpg.android.habitica.widget.glance.components.StatRowMode
 import com.habitrpg.android.habitica.widget.glance.components.WidgetLoadingContent
@@ -49,9 +49,9 @@ import com.habitrpg.android.habitica.widget.glance.components.inlineValueText
 import com.habitrpg.android.habitica.widget.glance.components.stringRes
 import com.habitrpg.android.habitica.widget.glance.data.StatsWidgetState
 import com.habitrpg.android.habitica.widget.glance.data.WidgetAuth
-import com.habitrpg.android.habitica.widget.glance.data.WidgetSnapshotStore
-import com.habitrpg.android.habitica.widget.glance.data.hydrateSnapshot
+import com.habitrpg.android.habitica.widget.glance.data.WidgetStateStore
 import com.habitrpg.android.habitica.widget.glance.data.loadStatsStateOrNull
+import com.habitrpg.android.habitica.widget.glance.data.loadWidgetState
 import com.habitrpg.android.habitica.widget.glance.theme.HabiticaWidgetTheme
 import com.habitrpg.android.habitica.widget.glance.theme.WidgetBarColors
 import com.habitrpg.android.habitica.widget.glance.theme.WidgetColors
@@ -71,9 +71,9 @@ class AvatarStatsGlanceWidget : GlanceAppWidget() {
     ) {
         val initial =
             if (WidgetAuth.isLoggedIn(context)) {
-                hydrateSnapshot(context, id, WidgetSnapshotStore.statsKey) {
-                    loadStatsStateOrNull(context)?.let { WidgetSnapshotStore.encodeStats(it) }
-                }?.let { WidgetSnapshotStore.decodeStats(it) }
+                loadWidgetState(context, id, WidgetStateStore.statsKey) {
+                    loadStatsStateOrNull(context)?.let { WidgetStateStore.encodeStats(it) }
+                }?.let { WidgetStateStore.decodeStats(it) }
             } else {
                 null
             }
@@ -81,13 +81,13 @@ class AvatarStatsGlanceWidget : GlanceAppWidget() {
             val loggedIn = WidgetAuth.isLoggedIn(context)
             val state =
                 if (loggedIn) {
-                    WidgetSnapshotStore.statsFrom(currentState()) ?: initial
+                    WidgetStateStore.statsFrom(currentState()) ?: initial
                 } else {
                     null
                 }
             HabiticaWidgetTheme {
                 when {
-                    !loggedIn -> SignedOutContent()
+                    !loggedIn -> LoggedOutContent()
                     state == null -> WidgetLoadingContent()
                     else -> StatsContent(state)
                 }
@@ -96,7 +96,7 @@ class AvatarStatsGlanceWidget : GlanceAppWidget() {
     }
 }
 
-private data class StatsInnerPalette(
+private data class StatsInnerColors(
     val labelText: ColorProvider,
     val chipBackground: ColorProvider,
     val chipText: ColorProvider,
@@ -107,10 +107,10 @@ private data class StatsInnerPalette(
 private val MaterialYouEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 @Composable
-private fun rememberInnerPalette(): StatsInnerPalette =
+private fun statsInnerColors(): StatsInnerColors =
     if (MaterialYouEnabled) {
         val context = LocalContext.current
-        StatsInnerPalette(
+        StatsInnerColors(
             labelText = GlanceTheme.colors.onSurface,
             chipBackground =
                 ColorProvider(
@@ -128,7 +128,7 @@ private fun rememberInnerPalette(): StatsInnerPalette =
                 ),
         )
     } else {
-        StatsInnerPalette(
+        StatsInnerColors(
             labelText = WidgetColors.text,
             chipBackground = WidgetColors.currencyChipBackground,
             chipText = WidgetColors.currencyChipText,
@@ -140,7 +140,7 @@ private fun rememberInnerPalette(): StatsInnerPalette =
 @Composable
 private fun StatsContent(state: StatsWidgetState) {
     val size = LocalSize.current
-    val fontScale = WidgetSnapshotStore.fontScale(LocalContext.current)
+    val fontScale = WidgetStateStore.fontScale(LocalContext.current)
     val rows = if (state.showMp) 3 else 2
     val layout = pickLayout(size.width, size.height, rows, fontScale)
     val basePadding = layout.outerPadding
@@ -148,7 +148,7 @@ private fun StatsContent(state: StatsWidgetState) {
     val startPadding = if (noAvatarHorizontal) HORIZONTAL_START_PADDING else basePadding
     val endPadding = if (noAvatarHorizontal) HORIZONTAL_END_PADDING else basePadding
     val horizontalPadding = startPadding + endPadding
-    val palette = rememberInnerPalette()
+    val colors = statsInnerColors()
 
     val tileBackground: ColorProvider =
         if (MaterialYouEnabled) {
@@ -167,15 +167,15 @@ private fun StatsContent(state: StatsWidgetState) {
     ) {
         when {
             layout.avatarOnTop -> {
-                CompactAvatarLayout(state, layout, size.width, horizontalPadding, palette)
+                CompactAvatarLayout(state, layout, size.width, horizontalPadding, colors)
             }
 
             layout.showAvatar -> {
-                FullStatsLayout(state, layout, size.width, horizontalPadding, palette)
+                FullStatsLayout(state, layout, size.width, horizontalPadding, colors)
             }
 
             else -> {
-                HorizontalLayout(state, layout, size.width, horizontalPadding, palette)
+                HorizontalLayout(state, layout, size.width, horizontalPadding, colors)
             }
         }
     }
@@ -187,7 +187,7 @@ private fun CompactAvatarLayout(
     layout: StatsLayout,
     widgetWidth: Dp,
     horizontalPadding: Dp,
-    palette: StatsInnerPalette,
+    colors: StatsInnerColors,
 ) {
     val columnWidth = (widgetWidth - horizontalPadding).coerceAtLeast(40.dp)
     val avatarHeight = layout.avatarHeight
@@ -205,10 +205,10 @@ private fun CompactAvatarLayout(
                 width = avatarWidth,
                 height = avatarHeight,
                 cornerRadius = 14.dp,
-                modifier = GlanceModifier.clickable(onClick = openProfileAction(state.userId)),
+                modifier = GlanceModifier.clickable(onClick = openProfileAction(state.userID)),
             )
         }
-        StatBars(state = state, layout = layout, columnWidth = columnWidth, palette = palette)
+        StatBars(state = state, layout = layout, columnWidth = columnWidth, colors = colors)
     }
 }
 
@@ -218,7 +218,7 @@ private fun HorizontalLayout(
     layout: StatsLayout,
     widgetWidth: Dp,
     horizontalPadding: Dp,
-    palette: StatsInnerPalette,
+    colors: StatsInnerColors,
 ) {
     val columnWidth = (widgetWidth - horizontalPadding).coerceAtLeast(40.dp)
 
@@ -227,7 +227,7 @@ private fun HorizontalLayout(
             modifier = GlanceModifier.defaultWeight(),
             contentAlignment = Alignment.CenterStart,
         ) {
-            StatBars(state = state, layout = layout, columnWidth = columnWidth, palette = palette)
+            StatBars(state = state, layout = layout, columnWidth = columnWidth, colors = colors)
         }
         if (layout.showFooter) {
             Spacer(GlanceModifier.height(FOOTER_SPACING))
@@ -235,7 +235,7 @@ private fun HorizontalLayout(
                 state = state,
                 includeLevel = true,
                 showFullLevelLabel = layout.cols >= 5,
-                palette = palette,
+                colors = colors,
                 mergeCurrencyChips = true,
             )
         }
@@ -248,7 +248,7 @@ private fun FullStatsLayout(
     layout: StatsLayout,
     widgetWidth: Dp,
     horizontalPadding: Dp,
-    palette: StatsInnerPalette,
+    colors: StatsInnerColors,
 ) {
     val avatarHeight = layout.avatarHeight
     val avatarWidth = avatarHeight * AVATAR_ASPECT
@@ -266,18 +266,18 @@ private fun FullStatsLayout(
                 width = avatarWidth,
                 height = avatarHeight,
                 cornerRadius = 16.dp,
-                modifier = GlanceModifier.clickable(onClick = openProfileAction(state.userId)),
+                modifier = GlanceModifier.clickable(onClick = openProfileAction(state.userID)),
             )
             Spacer(GlanceModifier.width(AVATAR_SPACING))
             Column(modifier = GlanceModifier.defaultWeight()) {
-                StatBars(state = state, layout = layout, columnWidth = columnWidth, palette = palette)
+                StatBars(state = state, layout = layout, columnWidth = columnWidth, colors = colors)
             }
         }
         StatsFooter(
             state = state,
             includeLevel = true,
             showFullLevelLabel = true,
-            palette = palette,
+            colors = colors,
             levelChipWidth = avatarWidth,
         )
     }
@@ -288,7 +288,7 @@ private fun StatBars(
     state: StatsWidgetState,
     layout: StatsLayout,
     columnWidth: Dp,
-    palette: StatsInnerPalette,
+    colors: StatsInnerColors,
 ) {
     val fill = layout.barsFillHeight
     val iconSize = layout.iconSize
@@ -311,9 +311,9 @@ private fun StatBars(
         if (isInline) {
             val texts =
                 buildList {
-                    add(inlineValueText(layout.rowMode, state.hpText, state.maxHpText, hpLabel))
+                    add(inlineValueText(layout.rowMode, state.hpText, state.maxHealthText, hpLabel))
                     add(inlineValueText(layout.rowMode, state.expText, state.toNextLevelText, expLabel))
-                    if (state.showMp) add(inlineValueText(layout.rowMode, state.mpText, state.maxMpText, mpLabel))
+                    if (state.showMp) add(inlineValueText(layout.rowMode, state.mpText, state.maxMPText, mpLabel))
                 }
             inlineValueColumnWidth(texts)
         } else {
@@ -332,14 +332,14 @@ private fun StatBars(
         StatRow(
             label = hpLabel,
             value = state.hp,
-            maxValue = state.maxHp,
+            maxValue = state.maxHealth,
             valueText = state.hpText,
-            maxText = state.maxHpText,
+            maxText = state.maxHealthText,
             barColor = WidgetBarColors.red,
             iconResId = R.drawable.widget_icon_heart,
             mode = layout.rowMode,
             barAvailableWidth = barAvailableWidth,
-            labelTextColor = palette.labelText,
+            labelTextColor = colors.labelText,
             iconSize = iconSize,
             valueColumnWidth = valueColumnWidth,
             barHeight = barHeight,
@@ -355,7 +355,7 @@ private fun StatBars(
             iconResId = R.drawable.widget_icon_experience,
             mode = layout.rowMode,
             barAvailableWidth = barAvailableWidth,
-            labelTextColor = palette.labelText,
+            labelTextColor = colors.labelText,
             iconSize = iconSize,
             valueColumnWidth = valueColumnWidth,
             barHeight = barHeight,
@@ -365,14 +365,14 @@ private fun StatBars(
             StatRow(
                 label = mpLabel,
                 value = state.mp,
-                maxValue = state.maxMp,
+                maxValue = state.maxMP,
                 valueText = state.mpText,
-                maxText = state.maxMpText,
+                maxText = state.maxMPText,
                 barColor = WidgetBarColors.blue,
                 iconResId = R.drawable.widget_icon_mana,
                 mode = layout.rowMode,
                 barAvailableWidth = barAvailableWidth,
-                labelTextColor = palette.labelText,
+                labelTextColor = colors.labelText,
                 iconSize = iconSize,
                 valueColumnWidth = valueColumnWidth,
                 barHeight = barHeight,
@@ -416,7 +416,7 @@ private fun StatsFooter(
     state: StatsWidgetState,
     includeLevel: Boolean,
     showFullLevelLabel: Boolean,
-    palette: StatsInnerPalette,
+    colors: StatsInnerColors,
     levelChipWidth: Dp? = null,
     mergeCurrencyChips: Boolean = false,
 ) {
@@ -433,14 +433,14 @@ private fun StatsFooter(
                         } else {
                             GlanceModifier
                         }
-                    ).clickable(onClick = openProfileAction(state.userId))
+                    ).clickable(onClick = openProfileAction(state.userID))
                 LevelChip(
-                    level = state.level,
-                    className = state.className,
+                    level = state.lvl,
+                    habitClass = state.habitClass,
                     showFullLabel = showFullLevelLabel,
                     modifier = levelModifier,
-                    backgroundColor = palette.levelChipBackground,
-                    textColor = palette.levelChipText,
+                    backgroundColor = colors.levelChipBackground,
+                    textColor = colors.levelChipText,
                     horizontalPadding = if (mergeCurrencyChips) 12.dp else 8.dp,
                 )
             }
@@ -477,8 +477,8 @@ private fun StatsFooter(
                 }
             MergedCurrencyChip(
                 items = items,
-                backgroundColor = palette.chipBackground,
-                textColor = palette.chipText,
+                backgroundColor = colors.chipBackground,
+                textColor = colors.chipText,
             )
         } else {
             levelChip()
@@ -487,23 +487,23 @@ private fun StatsFooter(
                 CurrencyChip(
                     iconProvider = ImageProvider(HabiticaIconsHelper.imageOfHourglass()),
                     text = state.hourglassesText,
-                    backgroundColor = palette.chipBackground,
-                    textColor = palette.chipText,
+                    backgroundColor = colors.chipBackground,
+                    textColor = colors.chipText,
                 )
                 Spacer(GlanceModifier.width(4.dp))
             }
             CurrencyChip(
                 iconProvider = ImageProvider(R.drawable.widget_icon_gem),
                 text = state.gemsText,
-                backgroundColor = palette.chipBackground,
-                textColor = palette.chipText,
+                backgroundColor = colors.chipBackground,
+                textColor = colors.chipText,
             )
             Spacer(GlanceModifier.width(4.dp))
             CurrencyChip(
                 iconProvider = ImageProvider(R.drawable.widget_icon_gold),
                 text = state.goldText,
-                backgroundColor = palette.chipBackground,
-                textColor = palette.chipText,
+                backgroundColor = colors.chipBackground,
+                textColor = colors.chipText,
             )
         }
     }

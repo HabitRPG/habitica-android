@@ -181,17 +181,17 @@ class WidgetStateTest :
             "map the stats" {
                 val state = StatsWidgetState.fromUser(context, user(), "/cache/avatar.png").shouldNotBeNull()
                 state.hpText shouldBe "42"
-                state.maxHpText shouldBe "50"
+                state.maxHealthText shouldBe "50"
                 state.expText shouldBe "120"
                 state.toNextLevelText shouldBe "300"
                 state.mpText shouldBe "30"
-                state.maxMpText shouldBe "80"
-                state.level shouldBe 12
+                state.maxMPText shouldBe "80"
+                state.lvl shouldBe 12
                 state.goldText shouldBe "250"
                 state.gemsText shouldBe "20"
-                state.className shouldBe Stats.WARRIOR
+                state.habitClass shouldBe Stats.WARRIOR
                 state.avatarBitmapPath shouldBe "/cache/avatar.png"
-                state.userId shouldBe "user-1"
+                state.userID shouldBe "user-1"
             }
 
             "show mana for classes from level 10" {
@@ -204,7 +204,7 @@ class WidgetStateTest :
                 val user = user().apply { preferences?.disableClasses = true }
                 val state = StatsWidgetState.fromUser(context, user).shouldNotBeNull()
                 state.showMp shouldBe false
-                state.className.shouldBeNull()
+                state.habitClass.shouldBeNull()
             }
         }
 
@@ -262,7 +262,7 @@ class WidgetStateTest :
             "count completed dailies that are due" {
                 every { taskRepository.getTasks(TaskType.DAILY, "user-1", match { it.contentEquals(arrayOf("group-1")) }) } returns
                     flowOf(listOf(task("due"), task("done", completed = true), task("not-due", isDue = false)))
-                val state = loadDailyCountStateOrNull(context).shouldNotBeNull()
+                val state = loadDailiesCountStateOrNull(context).shouldNotBeNull()
                 state.totalDue shouldBe 2
                 state.completed shouldBe 1
             }
@@ -270,25 +270,25 @@ class WidgetStateTest :
             "be null without a user" {
                 every { userRepository.getUser() } returns flowOf(null)
                 loadTaskListStateOrNull(context, TaskType.DAILY).shouldBeNull()
-                loadDailyCountStateOrNull(context).shouldBeNull()
+                loadDailiesCountStateOrNull(context).shouldBeNull()
             }
 
             "be null if loading fails" {
                 every { taskRepository.getTasks(any(), any(), any()) } throws IllegalStateException("Realm closed")
                 loadTaskListStateOrNull(context, TaskType.DAILY).shouldBeNull()
-                loadDailyCountStateOrNull(context).shouldBeNull()
+                loadDailiesCountStateOrNull(context).shouldBeNull()
                 verify(exactly = 2) { taskRepository.getTasks(any(), any(), any()) }
             }
         }
 
-        "WidgetSnapshotStore" should {
+        "WidgetStateStore" should {
             "read stats snapshots saved without the null class name" {
                 val json =
                     """{"hp": 40, "maxHp": 50, "exp": 10, "toNextLevel": 100, "mp": 0, "maxMp": 0, "level": 5,
                     "goldText": "12", "gemsText": "4", "hourglassesText": "0", "hourglassCount": 0, "showMp": false}"""
-                val state = WidgetSnapshotStore.decodeStats(json)
-                state?.level shouldBe 5
-                state?.className.shouldBeNull()
+                val state = WidgetStateStore.decodeStats(json)
+                state?.lvl shouldBe 5
+                state?.habitClass.shouldBeNull()
             }
         }
     })

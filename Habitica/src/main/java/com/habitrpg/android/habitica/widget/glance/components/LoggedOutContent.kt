@@ -28,7 +28,7 @@ import com.habitrpg.android.habitica.widget.glance.theme.WidgetColors
 private val MaterialYouEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 @Composable
-fun SignedOutContent(modifier: GlanceModifier = GlanceModifier) {
+fun LoggedOutContent(modifier: GlanceModifier = GlanceModifier) {
     val background: ColorProvider
     val titleColor: ColorProvider
     val subtitleColor: ColorProvider
@@ -56,7 +56,7 @@ fun SignedOutContent(modifier: GlanceModifier = GlanceModifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringRes(R.string.widget_signed_out_title),
+                text = stringRes(R.string.widget_logged_out_title),
                 style =
                     TextStyle(
                         color = titleColor,
@@ -67,7 +67,7 @@ fun SignedOutContent(modifier: GlanceModifier = GlanceModifier) {
             )
             Spacer(GlanceModifier.height(4.dp))
             Text(
-                text = stringRes(R.string.widget_signed_out_subtitle),
+                text = stringRes(R.string.widget_logged_out_subtitle),
                 style =
                     TextStyle(
                         color = subtitleColor,

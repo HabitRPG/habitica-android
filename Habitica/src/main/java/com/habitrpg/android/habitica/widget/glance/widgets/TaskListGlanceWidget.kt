@@ -44,16 +44,16 @@ import com.habitrpg.android.habitica.widget.glance.actions.ScoreTaskAction
 import com.habitrpg.android.habitica.widget.glance.actions.openAppAction
 import com.habitrpg.android.habitica.widget.glance.actions.openTaskFormAction
 import com.habitrpg.android.habitica.widget.glance.components.EmptyState
-import com.habitrpg.android.habitica.widget.glance.components.SignedOutContent
+import com.habitrpg.android.habitica.widget.glance.components.LoggedOutContent
 import com.habitrpg.android.habitica.widget.glance.components.StartDayCard
 import com.habitrpg.android.habitica.widget.glance.components.TaskRow
 import com.habitrpg.android.habitica.widget.glance.components.WidgetLoadingContent
 import com.habitrpg.android.habitica.widget.glance.components.stringRes
 import com.habitrpg.android.habitica.widget.glance.data.TaskListWidgetState
 import com.habitrpg.android.habitica.widget.glance.data.WidgetAuth
-import com.habitrpg.android.habitica.widget.glance.data.WidgetSnapshotStore
-import com.habitrpg.android.habitica.widget.glance.data.hydrateSnapshot
+import com.habitrpg.android.habitica.widget.glance.data.WidgetStateStore
 import com.habitrpg.android.habitica.widget.glance.data.loadTaskListStateOrNull
+import com.habitrpg.android.habitica.widget.glance.data.loadWidgetState
 import com.habitrpg.android.habitica.widget.glance.state.WidgetActionKeys
 import com.habitrpg.android.habitica.widget.glance.theme.HabiticaWidgetTheme
 import com.habitrpg.android.habitica.widget.glance.theme.WidgetColors
@@ -72,9 +72,9 @@ abstract class TaskListGlanceWidget(
     ) {
         val initial =
             if (WidgetAuth.isLoggedIn(context)) {
-                hydrateSnapshot(context, id, WidgetSnapshotStore.taskListKey) {
-                    loadTaskListStateOrNull(context, taskType)?.let { WidgetSnapshotStore.encodeTaskList(it) }
-                }?.let { WidgetSnapshotStore.decodeTaskList(it) }
+                loadWidgetState(context, id, WidgetStateStore.taskListKey) {
+                    loadTaskListStateOrNull(context, taskType)?.let { WidgetStateStore.encodeTaskList(it) }
+                }?.let { WidgetStateStore.decodeTaskList(it) }
             } else {
                 null
             }
@@ -82,13 +82,13 @@ abstract class TaskListGlanceWidget(
             val loggedIn = WidgetAuth.isLoggedIn(context)
             val state =
                 if (loggedIn) {
-                    WidgetSnapshotStore.taskListFrom(currentState()) ?: initial
+                    WidgetStateStore.taskListFrom(currentState()) ?: initial
                 } else {
                     null
                 }
             HabiticaWidgetTheme {
                 when {
-                    !loggedIn -> SignedOutContent()
+                    !loggedIn -> LoggedOutContent()
                     state == null -> WidgetLoadingContent()
                     else -> TaskListContent(state, isDaily = taskType == TaskType.DAILY)
                 }
@@ -105,7 +105,7 @@ private val MaterialYouEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 private const val MAX_VISIBLE_TASKS = 15
 
-internal data class TaskListPalette(
+internal data class TaskListColors(
     val widgetBackground: ColorProvider,
     val cardBackground: ColorProvider,
     val titleText: ColorProvider,
@@ -120,9 +120,9 @@ internal data class TaskListPalette(
 )
 
 @Composable
-private fun rememberPalette(): TaskListPalette =
+private fun taskListColors(): TaskListColors =
     if (MaterialYouEnabled) {
-        TaskListPalette(
+        TaskListColors(
             widgetBackground = GlanceTheme.colors.widgetBackground,
             cardBackground = GlanceTheme.colors.secondaryContainer,
             titleText = GlanceTheme.colors.onSurface,
@@ -136,7 +136,7 @@ private fun rememberPalette(): TaskListPalette =
             checklistChipTextDone = GlanceTheme.colors.onSurfaceVariant,
         )
     } else {
-        TaskListPalette(
+        TaskListColors(
             widgetBackground = WidgetColors.background,
             cardBackground = WidgetColors.cardBackground,
             titleText = WidgetColors.taskListPrimaryText,
@@ -157,8 +157,8 @@ private fun TaskListContent(
     isDaily: Boolean,
 ) {
     val size = LocalSize.current
-    val palette = rememberPalette()
-    val fontScale = WidgetSnapshotStore.fontScale(LocalContext.current)
+    val colors = taskListColors()
+    val fontScale = WidgetStateStore.fontScale(LocalContext.current)
     val isVeryCompact = size.width < 180.dp
     val isCompact = size.width < 230.dp
     val outerPadding = if (isVeryCompact) 6.dp else 10.dp
@@ -177,7 +177,7 @@ private fun TaskListContent(
             GlanceModifier
                 .fillMaxSize()
                 .cornerRadius(20.dp)
-                .background(palette.widgetBackground)
+                .background(colors.widgetBackground)
                 .padding(
                     horizontal = outerPadding,
                     vertical = if (isVeryCompact) 8.dp else 12.dp,
@@ -185,7 +185,7 @@ private fun TaskListContent(
     ) {
         TaskListHeader(
             title = title,
-            palette = palette,
+            colors = colors,
             openListLink = openListLink,
             addTaskType = addTaskType,
             isVeryCompact = isVeryCompact,
@@ -194,7 +194,7 @@ private fun TaskListContent(
         TaskListBody(
             state = state,
             isDaily = isDaily,
-            palette = palette,
+            colors = colors,
             fontScale = fontScale,
             rowWidth = size.width - outerPadding * 2,
         )
@@ -204,7 +204,7 @@ private fun TaskListContent(
 @Composable
 private fun TaskListHeader(
     title: String,
-    palette: TaskListPalette,
+    colors: TaskListColors,
     openListLink: String,
     addTaskType: String,
     isVeryCompact: Boolean,
@@ -220,7 +220,7 @@ private fun TaskListHeader(
             text = title,
             style =
                 TextStyle(
-                    color = palette.titleText,
+                    color = colors.titleText,
                     fontSize = if (isVeryCompact) 15.sp else 22.sp,
                     fontWeight = FontWeight.Medium,
                 ),
@@ -237,7 +237,7 @@ private fun TaskListHeader(
                     GlanceModifier
                         .size(20.dp)
                         .clickable(onClick = openTaskFormAction(addTaskType)),
-                colorFilter = palette.iconTint?.let { ColorFilter.tint(it) },
+                colorFilter = colors.iconTint?.let { ColorFilter.tint(it) },
             )
         }
     }
@@ -247,7 +247,7 @@ private fun TaskListHeader(
 private fun TaskListBody(
     state: TaskListWidgetState,
     isDaily: Boolean,
-    palette: TaskListPalette,
+    colors: TaskListColors,
     fontScale: Float,
     rowWidth: Dp,
 ) {
@@ -256,9 +256,9 @@ private fun TaskListBody(
             state.needsCron && isDaily -> {
                 StartDayCard(
                     onClick = openAppAction("habitica://user/tasks/daily"),
-                    backgroundColor = palette.cardBackground,
-                    textColor = palette.taskText,
-                    iconTint = palette.cardIconTint,
+                    backgroundColor = colors.cardBackground,
+                    textColor = colors.taskText,
+                    iconTint = colors.cardIconTint,
                 )
             }
 
@@ -268,8 +268,8 @@ private fun TaskListBody(
                         stringRes(
                             if (isDaily) R.string.widget_empty_dailies else R.string.widget_empty_todos,
                         ),
-                    backgroundColor = palette.cardBackground,
-                    textColor = palette.taskText,
+                    backgroundColor = colors.cardBackground,
+                    textColor = colors.taskText,
                     sparklesSize = if (isDaily) 56.dp else 40.dp,
                 )
             }
@@ -277,7 +277,7 @@ private fun TaskListBody(
             else -> {
                 TaskListRows(
                     state = state,
-                    palette = palette,
+                    colors = colors,
                     isDaily = isDaily,
                     fontScale = fontScale,
                     rowWidth = rowWidth,
@@ -290,7 +290,7 @@ private fun TaskListBody(
 @Composable
 private fun TaskListRows(
     state: TaskListWidgetState,
-    palette: TaskListPalette,
+    colors: TaskListColors,
     isDaily: Boolean,
     fontScale: Float,
     rowWidth: Dp,
@@ -320,16 +320,16 @@ private fun TaskListRows(
                             .fillMaxWidth()
                             .height(metrics.height)
                             .cornerRadius(TASK_ROW_CORNER_RADIUS)
-                            .background(palette.cardBackground),
+                            .background(colors.cardBackground),
                 ) {
                     TaskRow(
                         text = task.text,
                         valueColor = colorForTaskValueLight(task.value),
-                        primaryTextColor = palette.taskText,
-                        checklistChipBackground = palette.checklistChipBackground,
-                        checklistChipBackgroundDone = palette.checklistChipBackgroundDone,
-                        checklistChipText = palette.checklistChipText,
-                        checklistChipTextDone = palette.checklistChipTextDone,
+                        primaryTextColor = colors.taskText,
+                        checklistChipBackground = colors.checklistChipBackground,
+                        checklistChipBackgroundDone = colors.checklistChipBackgroundDone,
+                        checklistChipText = colors.checklistChipText,
+                        checklistChipTextDone = colors.checklistChipTextDone,
                         checklistDoneCount = task.checklistDone,
                         checklistTotalCount = task.checklistTotal,
                         showChecklistCount = true,
@@ -354,7 +354,7 @@ private fun TaskListRows(
             item {
                 ViewMoreFooter(
                     moreCount = moreCount,
-                    textColor = palette.secondaryText,
+                    textColor = colors.secondaryText,
                     openListLink = openListLink,
                     height = viewMoreHeight(fontScale),
                 )

@@ -6,7 +6,7 @@ import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import com.habitrpg.android.habitica.widget.glance.data.widgetEntryPoint
 import com.habitrpg.android.habitica.widget.glance.state.WidgetActionKeys
-import com.habitrpg.android.habitica.widget.glance.work.WidgetSnapshotPublisher
+import com.habitrpg.android.habitica.widget.glance.work.WidgetUpdateManager
 import com.habitrpg.shared.habitica.models.responses.TaskDirection
 import com.habitrpg.shared.habitica.models.responses.TaskScoringResult
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +23,7 @@ class ScoreTaskAction : ActionCallback {
         val direction = parameters[WidgetActionKeys.direction] ?: TaskDirection.UP.text
         val up = direction == TaskDirection.UP.text
 
-        if (up) WidgetSnapshotPublisher.optimisticComplete(context, taskId)
+        if (up) WidgetUpdateManager.markTaskCompleted(context, taskId)
 
         val entry = widgetEntryPoint(context)
         val result: TaskScoringResult? =
@@ -38,7 +38,7 @@ class ScoreTaskAction : ActionCallback {
                 )
             }
 
-        showScoringToast(context, result)
-        WidgetSnapshotPublisher.publishAll(context)
+        showToastForTaskDirection(context, result)
+        WidgetUpdateManager.updateWidgets(context)
     }
 }

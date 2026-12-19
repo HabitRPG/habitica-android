@@ -32,8 +32,8 @@ import com.habitrpg.android.habitica.ui.activities.OnboardingActivity
 import com.habitrpg.android.habitica.ui.views.HabiticaIconsHelper
 import com.habitrpg.android.habitica.widget.glance.migration.LegacyWidgetMigration
 import com.habitrpg.android.habitica.widget.glance.work.CronBoundaryRefreshWorker
-import com.habitrpg.android.habitica.widget.glance.work.WidgetDataCoordinator
 import com.habitrpg.android.habitica.widget.glance.work.WidgetRefreshWorker
+import com.habitrpg.android.habitica.widget.glance.work.WidgetUpdateManager
 import com.habitrpg.common.habitica.extensions.setupCoil
 import com.habitrpg.common.habitica.helpers.ExceptionHandler
 import com.habitrpg.common.habitica.helpers.LanguageHelper
@@ -150,7 +150,7 @@ abstract class HabiticaBaseApplication :
         MainScope().launchCatching(context = Dispatchers.IO) {
             WidgetRefreshWorker.enqueue(this@HabiticaBaseApplication)
         }
-        WidgetDataCoordinator.start(this)
+        WidgetUpdateManager.start(this)
         MainScope().launchCatching {
             LegacyWidgetMigration.runIfNeeded(this@HabiticaBaseApplication)
             WidgetRefreshWorker.refreshAllWidgetsNow(this@HabiticaBaseApplication)

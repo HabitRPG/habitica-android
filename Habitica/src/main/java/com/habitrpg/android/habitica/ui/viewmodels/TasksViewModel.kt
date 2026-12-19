@@ -17,7 +17,7 @@ import com.habitrpg.android.habitica.helpers.GroupPlanInfoProvider
 import com.habitrpg.android.habitica.helpers.TaskAlarmManager
 import com.habitrpg.android.habitica.models.TeamPlan
 import com.habitrpg.android.habitica.models.tasks.Task
-import com.habitrpg.android.habitica.widget.glance.actions.applyInAppScoreToWidgets
+import com.habitrpg.android.habitica.widget.glance.actions.updateWidgetsAfterScoring
 import com.habitrpg.common.habitica.helpers.ExceptionHandler
 import com.habitrpg.common.habitica.helpers.launchCatching
 import com.habitrpg.shared.habitica.models.responses.TaskDirection
@@ -144,7 +144,7 @@ class TasksViewModel
                         }
                     }
                 }
-                applyInAppScoreToWidgets(context, task.id ?: "", direction == TaskDirection.UP)
+                updateWidgetsAfterScoring(context, task.id ?: "", direction == TaskDirection.UP)
             }
         }
 

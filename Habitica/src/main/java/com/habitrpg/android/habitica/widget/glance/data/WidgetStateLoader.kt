@@ -8,9 +8,9 @@ import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.habitrpg.android.habitica.widget.glance.state.WidgetStateWriter
 import kotlinx.coroutines.withTimeoutOrNull
 
-private const val HYDRATION_TIMEOUT_MS = 5_000L
+private const val LOAD_TIMEOUT_MS = 5_000L
 
-suspend fun hydrateSnapshot(
+suspend fun loadWidgetState(
     context: Context,
     id: GlanceId,
     key: Preferences.Key<String>,
@@ -18,7 +18,7 @@ suspend fun hydrateSnapshot(
 ): String? {
     getAppWidgetState(context, PreferencesGlanceStateDefinition, id)[key]?.let { return it }
 
-    val json = withTimeoutOrNull(HYDRATION_TIMEOUT_MS) { load() } ?: return null
+    val json = withTimeoutOrNull(LOAD_TIMEOUT_MS) { load() } ?: return null
 
     var effective = json
     WidgetStateWriter.edit(context, id) { prefs ->

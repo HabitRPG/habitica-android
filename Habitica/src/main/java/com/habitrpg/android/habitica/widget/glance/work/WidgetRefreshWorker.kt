@@ -32,13 +32,13 @@ class WidgetRefreshWorker(
     override suspend fun doWork(): Result {
         val context = applicationContext
         if (!WidgetAuth.isLoggedIn(context)) return Result.success()
-        WidgetSnapshotPublisher.publishAll(context)
+        WidgetUpdateManager.updateWidgets(context)
         return Result.success()
     }
 
     companion object {
         private const val WORK_NAME = "habitica_widget_refresh"
-        private const val HYDRATION_WORK_NAME = "habitica_widget_hydrate"
+        private const val ONE_TIME_WORK_NAME = "habitica_widget_hydrate"
         private const val REFRESH_INTERVAL_MINUTES = 15L
 
         // Only keep the 15 minute job while a widget exists: otherwise it cold-starts the process for nothing
@@ -74,22 +74,22 @@ class WidgetRefreshWorker(
             WorkManager.getInstance(context).enqueue(request)
         }
 
-        fun enqueueHydration(context: Context) {
+        fun enqueueUniqueOneTime(context: Context) {
             val request = OneTimeWorkRequestBuilder<WidgetRefreshWorker>().build()
             WorkManager.getInstance(context).enqueueUniqueWork(
-                HYDRATION_WORK_NAME,
+                ONE_TIME_WORK_NAME,
                 ExistingWorkPolicy.KEEP,
                 request,
             )
         }
 
         suspend fun refreshAllWidgetsNow(context: Context) {
-            WidgetSnapshotPublisher.publishAll(context)
+            WidgetUpdateManager.updateWidgets(context)
         }
 
         suspend fun refreshTaskListWidgetsNow(context: Context) {
-            WidgetSnapshotPublisher.publishTaskLists(context)
-            WidgetSnapshotPublisher.publishDailyCount(context)
+            WidgetUpdateManager.updateTaskLists(context)
+            WidgetUpdateManager.updateDailiesCount(context)
         }
 
         suspend fun clearAllForLogout(context: Context) {

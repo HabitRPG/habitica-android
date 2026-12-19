@@ -6,7 +6,7 @@ import androidx.glance.appwidget.GlanceAppWidget
 import com.habitrpg.android.habitica.widget.glance.widgets.DailyTaskListGlanceWidget
 import com.habitrpg.android.habitica.widget.glance.work.CronBoundaryRefreshWorker
 
-class DailiesWidgetProvider : HydratingGlanceReceiver() {
+class DailiesWidgetProvider : BaseWidgetProvider() {
     override val glanceAppWidget: GlanceAppWidget = DailyTaskListGlanceWidget()
 
     override fun onUpdate(

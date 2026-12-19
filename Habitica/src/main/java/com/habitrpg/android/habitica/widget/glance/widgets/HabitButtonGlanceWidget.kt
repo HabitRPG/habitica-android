@@ -44,15 +44,16 @@ import com.habitrpg.android.habitica.ui.activities.HabitButtonWidgetActivity
 import com.habitrpg.android.habitica.widget.glance.actions.ScoreHabitAction
 import com.habitrpg.android.habitica.widget.glance.actions.openAppAction
 import com.habitrpg.android.habitica.widget.glance.components.HabitButtonBar
-import com.habitrpg.android.habitica.widget.glance.components.SignedOutContent
+import com.habitrpg.android.habitica.widget.glance.components.LoggedOutContent
 import com.habitrpg.android.habitica.widget.glance.components.stringRes
 import com.habitrpg.android.habitica.widget.glance.data.HabitButtonWidgetCache
 import com.habitrpg.android.habitica.widget.glance.data.WidgetAuth
 import com.habitrpg.android.habitica.widget.glance.state.WidgetActionKeys
 import com.habitrpg.android.habitica.widget.glance.theme.HabiticaWidgetTheme
 import com.habitrpg.android.habitica.widget.glance.theme.WidgetColors
-import com.habitrpg.android.habitica.widget.glance.theme.colorForHabitValueLight
-import com.habitrpg.android.habitica.widget.glance.theme.colorForHabitValueMedium
+import com.habitrpg.android.habitica.widget.glance.theme.colorForTaskValueDark
+import com.habitrpg.android.habitica.widget.glance.theme.colorForTaskValueLight
+import com.habitrpg.android.habitica.widget.glance.theme.colorForTaskValueMedium
 import com.habitrpg.shared.habitica.models.responses.TaskDirection
 
 class HabitButtonGlanceWidget : GlanceAppWidget() {
@@ -64,7 +65,7 @@ class HabitButtonGlanceWidget : GlanceAppWidget() {
         id: GlanceId,
     ) {
         if (!WidgetAuth.isLoggedIn(context)) {
-            provideContent { HabiticaWidgetTheme { SignedOutContent() } }
+            provideContent { HabiticaWidgetTheme { LoggedOutContent() } }
             return
         }
         val widgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
@@ -136,8 +137,9 @@ private fun HabitButtonContent(
     val isVeryCompact = size.height < 60.dp
     val titleFraction = if (isTall) 0.35f else 0.50f
     val titleHeight = size.height * titleFraction
-    val barColor = colorForHabitValueLight(value)
-    val circleColor = colorForHabitValueMedium(value)
+    val barColor = colorForTaskValueLight(value)
+    val downBarColor = colorForTaskValueMedium(value)
+    val iconColor = colorForTaskValueDark(value)
 
     Column(
         modifier =
@@ -150,7 +152,8 @@ private fun HabitButtonContent(
             showUp = showUp,
             showDown = showDown,
             barColor = barColor,
-            circleColor = circleColor,
+            downBarColor = downBarColor,
+            iconColor = iconColor,
             isTall = isTall,
             onUpClick = onUpClick,
             onDownClick = onDownClick,

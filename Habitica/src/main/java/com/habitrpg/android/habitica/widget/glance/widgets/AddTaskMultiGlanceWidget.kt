@@ -68,7 +68,7 @@ private val ADD_TILES =
         AddTile(R.string.reward, R.drawable.widget_add_reward_glyph, "reward"),
     )
 
-private data class TilePalette(
+private data class TileColors(
     val widgetBackground: ColorProvider,
     val tileBackground: ColorProvider,
     val iconTint: ColorProvider?,
@@ -77,7 +77,7 @@ private data class TilePalette(
 private val MaterialYouEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 @Composable
-private fun rememberPalette(): TilePalette {
+private fun tileColors(): TileColors {
     val context = LocalContext.current
     val widgetBackground: ColorProvider
     val tileBackground: ColorProvider
@@ -91,7 +91,7 @@ private fun rememberPalette(): TilePalette {
         tileBackground = ColorProvider(R.color.widget_preview_tile_tint)
         baseIconTint = ColorProvider(R.color.widget_dailies_purple)
     }
-    return TilePalette(
+    return TileColors(
         widgetBackground = widgetBackground,
         tileBackground = tileBackground,
         iconTint = ColorProvider(baseIconTint.getColor(context).copy(alpha = 0.9f)),
@@ -129,14 +129,14 @@ private fun RowLayout(
             .coerceAtLeast(32.dp)
     val tileHeight = (heightAvailable - outer * 2).coerceAtLeast(32.dp)
     val iconSize = addTileIconSize(minOf(tileWidth, tileHeight))
-    val palette = rememberPalette()
+    val colors = tileColors()
 
     Row(
         modifier =
             GlanceModifier
                 .fillMaxSize()
                 .cornerRadius(AddTaskMultiGlanceWidget.CONTAINER_CORNER_RADIUS)
-                .background(palette.widgetBackground)
+                .background(colors.widgetBackground)
                 .padding(outer),
     ) {
         ADD_TILES.forEachIndexed { index, tile ->
@@ -144,8 +144,8 @@ private fun RowLayout(
             AddTaskTile(
                 labelResId = tile.labelResId,
                 iconResId = tile.iconResId,
-                backgroundColor = palette.tileBackground,
-                iconTint = palette.iconTint,
+                backgroundColor = colors.tileBackground,
+                iconTint = colors.iconTint,
                 iconSize = iconSize,
                 onClick = tileAction(tile.taskType, isLoggedIn),
                 modifier = GlanceModifier.width(tileWidth).fillMaxHeight(),
@@ -164,7 +164,7 @@ private fun GridLayout(
     val gap = AddTaskMultiGlanceWidget.TILE_GAP
     val columnWidth = ((widthAvailable - outer * 2 - gap) / 2).coerceAtLeast(48.dp)
     val rowHeight = ((heightAvailable - outer * 2 - gap) / 2).coerceAtLeast(48.dp)
-    val widgetBackground = rememberPalette().widgetBackground
+    val widgetBackground = tileColors().widgetBackground
 
     Row(
         modifier =
@@ -203,14 +203,14 @@ private fun GridColumn(
     gap: androidx.compose.ui.unit.Dp,
     isLoggedIn: Boolean,
 ) {
-    val palette = rememberPalette()
+    val colors = tileColors()
     val iconSize = addTileIconSize(minOf(columnWidth, rowHeight))
     Column(modifier = GlanceModifier.width(columnWidth).fillMaxHeight()) {
         AddTaskTile(
             labelResId = top.labelResId,
             iconResId = top.iconResId,
-            backgroundColor = palette.tileBackground,
-            iconTint = palette.iconTint,
+            backgroundColor = colors.tileBackground,
+            iconTint = colors.iconTint,
             iconSize = iconSize,
             onClick = tileAction(top.taskType, isLoggedIn),
             modifier = GlanceModifier.fillMaxWidth().height(rowHeight),
@@ -219,8 +219,8 @@ private fun GridColumn(
         AddTaskTile(
             labelResId = bottom.labelResId,
             iconResId = bottom.iconResId,
-            backgroundColor = palette.tileBackground,
-            iconTint = palette.iconTint,
+            backgroundColor = colors.tileBackground,
+            iconTint = colors.iconTint,
             iconSize = iconSize,
             onClick = tileAction(bottom.taskType, isLoggedIn),
             modifier = GlanceModifier.fillMaxWidth().height(rowHeight),

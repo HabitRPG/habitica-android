@@ -48,7 +48,7 @@ class CronBoundaryRefreshWorker(
                 return Result.retry()
             }
 
-        WidgetSnapshotPublisher.publishAll(context)
+        WidgetUpdateManager.updateWidgets(context)
 
         schedule(context, user?.preferences?.dayStart ?: 0)
         return Result.success()
