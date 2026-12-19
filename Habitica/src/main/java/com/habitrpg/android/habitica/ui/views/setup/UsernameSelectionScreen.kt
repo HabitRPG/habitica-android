@@ -74,6 +74,7 @@ fun UsernameSelectionScreen(
     val isUsernameValid by authenticationViewModel.isUsernameValid.collectAsState(null)
     val usernameIssues by authenticationViewModel.usernameIssues.collectAsState(null)
     val showAuthProgress by authenticationViewModel.showAuthProgress.collectAsState(false)
+    var isCompletingRegistration by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
 
@@ -189,11 +190,12 @@ fun UsernameSelectionScreen(
             }
             Spacer(Modifier.weight(2f))
             AnimatedContent(
-                showAuthProgress,
+                showAuthProgress || isCompletingRegistration,
                 transitionSpec = {
                     fadeIn(animationSpec = tween(220))
                         .togetherWith(fadeOut())
                 },
+                contentAlignment = Alignment.BottomCenter,
                 modifier = Modifier.padding(bottom = 12.dp),
             ) { isLoading ->
                 if (isLoading) {
@@ -217,10 +219,13 @@ fun UsernameSelectionScreen(
 
                         Button(
                             onClick = {
-                                scope.launchCatching {
-                                    authenticationViewModel.completeRegistration()
-                                    authenticationViewModel.retrieveUser()
-                                    onNextOnboardingStep()
+                                if (!isCompletingRegistration) {
+                                    isCompletingRegistration = true
+                                    scope.launchCatching({ isCompletingRegistration = false }) {
+                                        authenticationViewModel.completeRegistration()
+                                        authenticationViewModel.retrieveUser()
+                                        onNextOnboardingStep()
+                                    }
                                 }
                             },
                             colors =
