@@ -171,6 +171,7 @@ class ApiClientImpl(
                     builder =
                         builder
                             .header("x-client", "habitica-android")
+                            .header("x-client-channel", BuildConfig.TESTING_LEVEL)
                             .header("x-user-timezoneOffset", timezoneOffset.toString())
                     if (userAgent != null) {
                         builder = builder.header("user-agent", userAgent)

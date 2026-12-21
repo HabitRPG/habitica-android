@@ -354,13 +354,6 @@ class AppConfigManagerTest :
             }
         }
 
-        "enableTaskDisplayMode" should {
-            "always be enabled in debug builds" {
-                configManager.updateConfig(Json.parseToJsonElement("""{"enableTaskDisplayMode":false}""").jsonObject)
-                configManager.enableTaskDisplayMode() shouldBe BuildConfig.DEBUG
-            }
-        }
-
         "shopSpriteSuffix" should {
             "come from the world state" {
                 publishWorldState(WorldStateEvent().apply { npcImageSuffix = "spring" })

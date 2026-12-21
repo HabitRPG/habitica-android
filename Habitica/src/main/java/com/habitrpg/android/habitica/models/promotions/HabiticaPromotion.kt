@@ -24,7 +24,7 @@ abstract class HabiticaPromotion {
     val isActive: Boolean
         get() {
             val now = Date()
-            if (BuildConfig.TESTING_LEVEL == "staff" || BuildConfig.DEBUG) {
+            if (BuildConfig.DEBUG) {
                 return startDate.before(now)
             }
             return startDate.before(now) && endDate.after(now)

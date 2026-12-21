@@ -659,4 +659,97 @@ class UserRepositoryImplTest :
                 (notification?.data as NewStuffData).title shouldBe "New Quest"
             }
         }
+        "useCustomization locally" should {
+            fun liveUser(): User {
+                val user =
+                    User().apply {
+                        id = "user-1"
+                        preferences = Preferences().apply { hair = Hair() }
+                    }
+                every { localRepository.getUser("user-1") } returns flowOf(user)
+                every { localRepository.getLiveObject(user) } returns user
+                every { localRepository.modify(user, any()) } answers { secondArg<(User) -> Unit>().invoke(user) }
+                coEvery { apiClient.updateUser(any()) } returns null
+                return user
+            }
+
+            val hair: Map<String, (Hair) -> Any?> =
+                mapOf(
+                    "flower" to { it.flower },
+                    "mustache" to { it.mustache },
+                    "beard" to { it.beard },
+                    "bangs" to { it.bangs },
+                    "base" to { it.base },
+                )
+            hair.forEach { (category, value) ->
+                "set only the hair $category" {
+                    val user = liveUser()
+                    repository.useCustomization("hair", category, "3")
+                    hair.forEach { (other, otherValue) ->
+                        user.preferences?.hair?.let(otherValue) shouldBe if (other == category) 3 else Hair().let(otherValue)
+                    }
+                    user.preferences?.hair?.let(value) shouldBe 3
+                    coVerify { apiClient.updateUser(mapOf("preferences.hair.$category" to "3")) }
+                }
+            }
+
+            "set color, shirt and chair" {
+                val user = liveUser()
+                repository.useCustomization("hair", "color", "red")
+                repository.useCustomization("shirt", null, "black")
+                repository.useCustomization("chair", null, "chair_blue")
+                user.preferences?.hair?.color shouldBe "red"
+                user.preferences?.shirt shouldBe "black"
+                user.preferences?.chair shouldBe "chair_blue"
+            }
+        }
+        "allocatePoint for every stat" should {
+            val stats: Map<Attribute, (Stats) -> Int?> =
+                mapOf(
+                    Attribute.STRENGTH to { it.strength },
+                    Attribute.INTELLIGENCE to { it.intelligence },
+                    Attribute.CONSTITUTION to { it.constitution },
+                    Attribute.PERCEPTION to { it.per },
+                )
+            stats.forEach { (attribute, value) ->
+                "undo the local change of ${attribute.value} when the request fails" {
+                    val user =
+                        User().apply {
+                            id = "user-1"
+                            this.stats =
+                                Stats().apply {
+                                    strength = 5
+                                    intelligence = 5
+                                    constitution = 5
+                                    per = 5
+                                    points = 2
+                                }
+                        }
+                    val updates = mutableListOf<Stats>()
+                    every { localRepository.getUser("user-1") } returns flowOf(user)
+                    every { localRepository.getLiveObject(user) } returns user
+                    every { localRepository.updateStats("user-1", capture(updates)) } answers {
+                        user.stats?.merge(secondArg())
+                    }
+                    coEvery { apiClient.allocatePoint(attribute.value) } returns null
+                    repository.allocatePoint(attribute) shouldBe null
+                    updates.map { value(it) to it.points } shouldBe listOf(6 to 1, 5 to 2)
+                }
+            }
+        }
+        "account changes" should {
+            "ignore spaces around the entered values" {
+                coEvery { apiClient.verifyUsername("tester") } returns null
+                coEvery { apiClient.updateEmail("a@b.c", " pass ") } returns null
+                coEvery { apiClient.updatePassword("old", "new", "new") } returns null
+                repository.verifyUsername(" tester ")
+                repository.updateEmail(" a@b.c ", " pass ")
+                repository.updatePassword("old ", " new", "new ")
+                coVerify {
+                    apiClient.verifyUsername("tester")
+                    apiClient.updateEmail("a@b.c", " pass ")
+                    apiClient.updatePassword("old", "new", "new")
+                }
+            }
+        }
     })

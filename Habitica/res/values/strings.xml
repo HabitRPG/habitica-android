@@ -419,9 +419,12 @@
     <string name="gem_shop">Gem</string>
     <string name="mystery_item">Mystery Item</string>
     <string name="myster_item_notes">Each month, subscribers will receive a mystery item. This is usually released about one week before the end of the month.</string>
-    <string name="open">Open</string>>
+    <string name="open">Open</string>
     <string name="checkInRewardEarned">You earned a %1$s as a reward for your devotion to improving your life.</string>
-    <string name="nextPrizeUnlocks" tools:ignore="PluralsCandidate">Next prize in %1$d Check-Ins</string>
+    <plurals name="nextPrizeUnlocksNew" tools:ignore="PluralsCandidate">
+        <item quantity="one">Next prize in %1$d Check-In</item>
+        <item quantity="other">Next prize in %1$d Check-Ins</item>
+    </plurals>
     <string name="pending_approval">pending approval</string>
     <string name="filters">Filters</string>
     <string name="done">Done</string>

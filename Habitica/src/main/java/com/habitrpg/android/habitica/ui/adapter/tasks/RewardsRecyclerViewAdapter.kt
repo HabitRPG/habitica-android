@@ -23,10 +23,12 @@ class RewardsRecyclerViewAdapter(
     TaskRecyclerViewAdapter {
     override var user: User? = null
         set(value) {
-            if (field?.versionNumber == value?.versionNumber) {
+            val gemsLeft = value?.goldGemsLeft
+            if (field?.versionNumber == value?.versionNumber && gemsLeft == goldGemsLeft) {
                 return
             }
             field = value
+            goldGemsLeft = gemsLeft
             notifyDataSetChanged()
         }
     override var showAdventureGuide: Boolean = false
@@ -40,7 +42,7 @@ class RewardsRecyclerViewAdapter(
     override var adventureGuideOpenEvents: ((Boolean) -> Unit)? = null
     var purchaseCardEvents: ((ShopItem) -> Unit)? = null
     var onShowPurchaseDialog: ((ShopItem, Boolean) -> Unit)? = null
-    var goldGemsLeft: Int? = null
+    private var goldGemsLeft: Int? = null
 
     override var taskDisplayMode: String = "standard"
         set(value) {

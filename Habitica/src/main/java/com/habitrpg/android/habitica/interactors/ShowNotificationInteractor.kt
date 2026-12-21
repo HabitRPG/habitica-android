@@ -94,10 +94,12 @@ class ShowNotificationInteractor(
         val notificationData = notification.data as? LoginIncentiveData
         lifecycleScope.launchCatching {
             val user = userRepository.getUser().firstOrNull()
+            val untilNext = (notificationData?.nextRewardAt ?: 0) - (user?.loginIncentives ?: 0) - 1
             val nextUnlockText =
-                activity.getString(
-                    R.string.nextPrizeUnlocks,
-                    (notificationData?.nextRewardAt ?: 0) - (user?.loginIncentives ?: 0),
+                activity.resources.getQuantityString(
+                    R.plurals.nextPrizeUnlocksNew,
+                    untilNext,
+                    untilNext
                 )
             if (notificationData?.rewardKey != null) {
                 val title = notificationData.message

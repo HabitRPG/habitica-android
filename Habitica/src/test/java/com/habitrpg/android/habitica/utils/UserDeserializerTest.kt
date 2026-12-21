@@ -23,7 +23,7 @@ class UserDeserializerTest :
                         "quests": {"dilatory": 3}, "challenges": ["Won"]
                     },
                     "challenges": ["c1", "c2"], "_ABTests": {"subscriptionPosition": "top"},
-                    "lastCron": "2015-09-28T13:00:00.000Z", "needsCron": true
+                    "lastCron": "2015-09-28T13:00:00.000Z", "needsCron": true, "loginIncentives": 42
                 }"""
                 val user = parse<User>(json)
                 user.id shouldBe "user-1"
@@ -43,6 +43,7 @@ class UserDeserializerTest :
                 user.achievements.map { it.key to it.earned } shouldBe
                     listOf("partyUp" to true, "streak" to false, "rebirths" to false, "rebirthLevel" to false)
                 user.streakCount shouldBe 7
+                user.loginIncentives shouldBe 42
                 user.rebirths shouldBe 2
                 user.rebirthLevel shouldBe 50
                 user.questAchievements.map { it.questKey to it.count } shouldBe listOf("dilatory" to 3)

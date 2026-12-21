@@ -99,6 +99,7 @@ object UserSerializer : JsonTreeSerializer<User>("User") {
         user.pushDevices = decode(obj["pushDevices"])
         user.lastCron = decode(obj["lastCron"])
         obj.bool("needsCron")?.let { user.needsCron = it }
+        obj.int("loginIncentives")?.let { user.loginIncentives = it }
         obj.obj("_ABTests")?.let { tests ->
             user.abTests = RealmList()
             tests.forEach { (key, value) ->

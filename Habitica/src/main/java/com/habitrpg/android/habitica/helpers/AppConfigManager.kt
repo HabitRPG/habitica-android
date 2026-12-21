@@ -156,11 +156,8 @@ class AppConfigManager(
 
     fun testingLevel(): AppTestingLevel = AppTestingLevel.valueOf(BuildConfig.TESTING_LEVEL.uppercase())
 
-    fun enableTaskDisplayMode(): Boolean =
-        value(ClientConfigKey.enableTaskDisplayMode) || testingLevel() == AppTestingLevel.STAFF || BuildConfig.DEBUG
-
     fun taskDisplayMode(context: Context): String =
-        if (enableTaskDisplayMode()) {
+        if (value(ClientConfigKey.enableTaskDisplayMode) || BuildConfig.DEBUG) {
             val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             preferences.getString("task_display", "standard") ?: "standard"
         } else {

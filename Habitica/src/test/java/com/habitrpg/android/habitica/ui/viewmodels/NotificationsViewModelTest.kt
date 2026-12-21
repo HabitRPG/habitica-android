@@ -14,7 +14,9 @@ import com.habitrpg.android.habitica.models.user.Flags
 import com.habitrpg.android.habitica.models.user.User
 import com.habitrpg.common.habitica.helpers.MainNavigationController
 import com.habitrpg.shared.habitica.models.Notification
+import com.habitrpg.shared.habitica.models.notifications.ItemReceivedData
 import com.habitrpg.shared.habitica.models.notifications.NewChatMessageData
+import com.habitrpg.shared.habitica.models.notifications.NotificationData
 import com.habitrpg.shared.habitica.models.notifications.NotificationGroup
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.shouldBe
@@ -300,6 +302,57 @@ class NotificationsViewModelTest :
                     }
                 viewModel.reject("custom-quest-invitation-party-1")
                 coVerify(exactly = 1) { socialRepository.rejectQuest(any(), "party-1") }
+            }
+        }
+
+        "click on a notification" should {
+            fun click(
+                type: Notification.Type,
+                data: NotificationData? = null,
+            ) {
+                serverNotifications.value = listOf(notification("1", type).apply { this.data = data })
+                makeViewModel().click("1", MainNavigationController)
+            }
+
+            mapOf(
+                Notification.Type.GUILD_INVITATION to R.id.guildFragment,
+                Notification.Type.PARTY_INVITATION to R.id.partyFragment,
+                Notification.Type.QUEST_INVITATION to R.id.partyFragment,
+                Notification.Type.NEW_MYSTERY_ITEMS to R.id.itemsFragment,
+                Notification.Type.GROUP_TASK_APPROVED to R.id.tasksFragment,
+                Notification.Type.GROUP_TASK_NEEDS_WORK to R.id.tasksFragment,
+            ).forEach { (type, destination) ->
+                "open the screen for ${type.type}" {
+                    click(type)
+                    verify(exactly = 1) { MainNavigationController.navigate(destination, any()) }
+                }
+            }
+
+            mapOf(
+                "equipment" to R.id.equipmentOverviewFragment,
+                "customization" to R.id.composeAvatarEquipmentFragment,
+                "stable" to R.id.stableFragment,
+                "pets" to R.id.stableFragment,
+                "mounts" to R.id.stableFragment,
+                "unknown" to R.id.itemsFragment,
+                null to R.id.itemsFragment,
+            ).forEach { (destination, screen) ->
+                "open the screen for a received item with the destination $destination" {
+                    click(Notification.Type.ITEM_RECEIVED, ItemReceivedData().apply { this.destination = destination })
+                    verify(exactly = 1) { MainNavigationController.navigate(screen, any()) }
+                }
+            }
+
+            "follow links of received items" {
+                every { MainNavigationController.navigate(any<String>()) } just runs
+                click(Notification.Type.ITEM_RECEIVED, ItemReceivedData().apply { destination = "/inventory/stable" })
+                verify { MainNavigationController.navigate("/inventory/stable") }
+                verify(exactly = 0) { MainNavigationController.navigate(any<Int>(), any()) }
+            }
+
+            "do nothing if the notification is gone" {
+                makeViewModel().click("missing", MainNavigationController)
+                verify(exactly = 0) { MainNavigationController.navigate(any<Int>(), any()) }
             }
         }
     })

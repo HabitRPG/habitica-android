@@ -79,13 +79,6 @@ class RewardsRecyclerviewFragment : TaskRecyclerViewFragment() {
         if (showCustomRewards) {
             viewLifecycleOwner.lifecycleScope.launchCatching {
                 inventoryRepository.getInAppRewards().collect {
-                    val user = viewModel.user.value
-                    (recyclerAdapter as? RewardsRecyclerViewAdapter)?.goldGemsLeft =
-                        if (user?.isSubscribed == true) {
-                            user.purchased?.plan?.numberOfGemsLeft
-                        } else {
-                            -1
-                        }
                     (recyclerAdapter as? RewardsRecyclerViewAdapter)?.updateItemRewards(it)
                 }
             }
